@@ -7,6 +7,7 @@ import { buildGanttRows, layoutGroupsParallel, layoutGroupsSequential, replaceGa
 import { useGanttCanvasController } from '../hooks/useGanttCanvasController';
 import { clampDayWidth, DEFAULT_DAY_WIDTH, useGanttKeyboardZoom, ZOOM_STEP } from '../hooks/useGanttKeyboardZoom';
 import { resolveGanttLocale } from '../i18n/LocaleEngine';
+import { ensureGanttScrollbarStyles } from '../theme/scrollbarStyle';
 import { resolveGanttTheme } from '../theme/ThemeEngine';
 import { GanttEditPopover } from './GanttEditPopover';
 import { GanttInfoPopover } from './GanttInfoPopover';
@@ -54,6 +55,10 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const scrollWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    ensureGanttScrollbarStyles();
+  }, []);
 
   useEffect(() => {
     const el = scrollWrapRef.current;
@@ -208,6 +213,7 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
 
       <div
         ref={scrollWrapRef}
+        className="ganttgl-scroller"
         data-testid="gantt-scroll-container"
         onScroll={(e) => setScrollPos({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })}
         style={{
@@ -219,6 +225,10 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
           maxHeight: resolvedHeight,
           background: theme.bg,
           position: 'relative',
+          colorScheme: theme.isDark ? 'dark' : 'light',
+          ['--gantt-sb-track' as string]: theme.scrollbarTrack,
+          ['--gantt-sb-thumb' as string]: theme.scrollbarThumb,
+          ['--gantt-sb-thumb-hover' as string]: theme.scrollbarThumbHover,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'flex-start', width: `${treeWidth + totalDays * dayWidth}px`, minWidth: '100%' }}>

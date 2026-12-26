@@ -32,6 +32,9 @@ export interface GanttThemeTokens {
   shadow: string;
   popoverBg: string;
   inputBg: string;
+  scrollbarTrack: string;
+  scrollbarThumb: string;
+  scrollbarThumbHover: string;
   fontFamily: string;
   // Canvas / WebGL normalized RGBA tokens
   canvasClear: RGBA;

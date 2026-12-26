@@ -125,6 +125,7 @@ export function GanttEditPopover({
   return (
     <form
       ref={ref as unknown as React.RefObject<HTMLFormElement>}
+      className="ganttgl-scroller"
       role="dialog"
       aria-label={locale.editDialogTitle}
       onSubmit={handleSubmit}
@@ -146,6 +147,10 @@ export function GanttEditPopover({
         fontFamily: theme.fontFamily,
         display: 'grid',
         gap: '10px',
+        colorScheme: theme.isDark ? 'dark' : 'light',
+        ['--gantt-sb-track' as string]: theme.scrollbarTrack,
+        ['--gantt-sb-thumb' as string]: theme.scrollbarThumb,
+        ['--gantt-sb-thumb-hover' as string]: theme.scrollbarThumbHover,
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>

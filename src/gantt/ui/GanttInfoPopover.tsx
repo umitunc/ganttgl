@@ -72,6 +72,7 @@ export function GanttInfoPopover({
   return (
     <div
       ref={ref}
+      className="ganttgl-scroller"
       role="dialog"
       aria-label={locale.infoDialogTitle}
       style={{
@@ -93,6 +94,10 @@ export function GanttInfoPopover({
         display: 'grid',
         gap: '10px',
         fontSize: '12.5px',
+        colorScheme: theme.isDark ? 'dark' : 'light',
+        ['--gantt-sb-track' as string]: theme.scrollbarTrack,
+        ['--gantt-sb-thumb' as string]: theme.scrollbarThumb,
+        ['--gantt-sb-thumb-hover' as string]: theme.scrollbarThumbHover,
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
