@@ -31,6 +31,12 @@ export function App() {
     syncSeoMeta(route, lang);
   }, [route, lang]);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+  }, [isDark]);
+
   const toggleTheme = useCallback(() => setIsDark((v) => !v), []);
   const toggleLang = useCallback(() => setLang((v) => (v === 'tr' ? 'en' : 'tr')), []);
 

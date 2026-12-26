@@ -93,4 +93,15 @@ describe('<GanttGL />', () => {
     expect(nestedOverflow).toHaveLength(0);
     expect(container.querySelector('canvas')).toBeInTheDocument();
   });
+
+  it('applies theme-adaptive scrollbar classes, colorScheme, and style injection', () => {
+    const { rerender } = render(<GanttGL defaultGroups={initialGroups} theme="apple-dark" height={300} locale="en" />);
+    const scroller = screen.getByTestId('gantt-scroll-container');
+    expect(scroller).toHaveClass('ganttgl-scroller');
+    expect(scroller.style.colorScheme).toBe('dark');
+    expect(document.getElementById('ganttgl-scrollbar-styles')).toBeInTheDocument();
+
+    rerender(<GanttGL defaultGroups={initialGroups} theme="apple-light" height={300} locale="en" />);
+    expect(scroller.style.colorScheme).toBe('light');
+  });
 });
