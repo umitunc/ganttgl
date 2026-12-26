@@ -66,4 +66,27 @@ describe('<DocsPortal />', () => {
     expect(screen.getByText('GanttApi Ref Metodları (15 Adet)')).toBeInTheDocument();
     expect(screen.getByText('exportCSV()')).toBeInTheDocument();
   });
+
+  it('renders Data Sources & Backend Integration section with JSON, local state, and REST API tables', () => {
+    const onSectionChange = vi.fn();
+    const noop = vi.fn();
+    render(
+      <DocsPortal
+        isDark={true}
+        lang="tr"
+        initialSection="quickstart"
+        onSectionChange={onSectionChange}
+        onOpenLanding={noop}
+        onOpenStudio={noop}
+        onToggleTheme={noop}
+        onToggleLang={noop}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Veri Kaynakları & Backend/i }));
+    expect(onSectionChange).toHaveBeenCalledWith('data-sources');
+    expect(screen.getByText('GET /api/projects/:id/gantt')).toBeInTheDocument();
+    expect(screen.getByText('schema.sql')).toBeInTheDocument();
+    expect(screen.getByText('schedule.json')).toBeInTheDocument();
+  });
 });
