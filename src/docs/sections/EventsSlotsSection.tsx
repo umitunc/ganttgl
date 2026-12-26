@@ -6,10 +6,10 @@ const h3 = { fontSize: '18px', fontWeight: 700, margin: '26px 0 8px' };
 
 export const eventsSlotsSection: DocSectionDef = {
   id: 'events-slots',
-  step: '05',
+  step: '06',
   category: 'ux',
-  badgeEn: 'STEP 5 · EVENTS',
-  badgeTr: 'ADIM 5 · OLAYLAR',
+  badgeEn: 'STEP 6 · EVENTS',
+  badgeTr: 'ADIM 6 · OLAYLAR',
   labelEn: 'Events & Custom Slots',
   labelTr: 'Olaylar & Özel Slotlar',
   titleEn: 'Lifecycle Callbacks & Custom Popover Slots',

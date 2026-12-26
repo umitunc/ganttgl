@@ -7,10 +7,10 @@ const p = { fontSize: '14.5px', lineHeight: 1.7, margin: '0 0 10px' };
 
 export const calendarLayoutSection: DocSectionDef = {
   id: 'calendar-layout',
-  step: '03',
+  step: '04',
   category: 'data',
-  badgeEn: 'STEP 3 · SCHEDULE',
-  badgeTr: 'ADIM 3 · TAKVİM',
+  badgeEn: 'STEP 4 · SCHEDULE',
+  badgeTr: 'ADIM 4 · TAKVİM',
   labelEn: 'Calendar & Layout',
   labelTr: 'Takvim & Yerleşim',
   titleEn: 'Workday Calendar, Holidays & Auto-Layout',

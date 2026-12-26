@@ -3,7 +3,9 @@ import React from 'react';
 const KEYWORD_SET = new Set([
   'import', 'from', 'export', 'default', 'const', 'let', 'var',
   'function', 'return', 'async', 'await', 'if', 'else', 'new',
-  'type', 'interface', 'extends', 'implements', 'void',
+  'type', 'interface', 'extends', 'implements', 'void', 'try',
+  'catch', 'throw', 'CREATE', 'TABLE', 'PRIMARY', 'KEY', 'NOT',
+  'NULL', 'REFERENCES', 'INT', 'TEXT', 'BOOLEAN', 'VARCHAR',
 ]);
 
 const LITERAL_SET = new Set(['true', 'false', 'null', 'undefined']);
@@ -16,20 +18,21 @@ const GANTT_SYMBOLS = new Set([
   'layoutGroupsParallel', 'layoutGroupsSequential', 'addScheduleDays',
   'diffScheduleDays', 'ensureGanttOffsets', 'shiftGroupTasks',
   'reorderGanttTree', 'exportGanttToJSON', 'exportGanttToCSV',
-  'detectBrowserLocale', 'React', 'useState', 'useRef', 'Promise', 'Date',
+  'detectBrowserLocale', 'React', 'useState', 'useRef', 'useEffect',
+  'Promise', 'Date', 'JSON', 'Response', 'fetch',
 ]);
 
-const CLI_SET = new Set(['npm', 'npx', 'pnpm', 'yarn', 'bun']);
+const CLI_SET = new Set(['npm', 'npx', 'pnpm', 'yarn', 'bun', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
 const TOKEN_REGEX =
-  /(\/\/.*$|#.*$|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`|<\/?[A-Z][A-Za-z0-9]*|\/>|\b(?:import|from|export|default|const|let|var|function|return|async|await|if|else|new|type|interface|extends|implements|void|true|false|null|undefined|npm|npx|pnpm|yarn|bun)\b|\b(?:GanttGL|GanttGroup|GanttTask|GanttRow|GanttProps|GanttApi|GanttThemeTokens|GanttThemeName|GanttLocale|GanttPopoverSlotProps|GanttCalendarOptions|GanttTreeDragSource|WebGLGanttRenderer|buildGanttQuads|resolveGanttTheme|layoutGroupsParallel|layoutGroupsSequential|addScheduleDays|diffScheduleDays|ensureGanttOffsets|shiftGroupTasks|reorderGanttTree|exportGanttToJSON|exportGanttToCSV|detectBrowserLocale|React|useState|useRef|Promise|Date)\b|\b\d+(?:\.\d+)?\b)/g;
+  /(\/\/.*$|#.*$|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`|<\/?[A-Z][A-Za-z0-9]*|\/>|\b(?:import|from|export|default|const|let|var|function|return|async|await|if|else|new|type|interface|extends|implements|void|try|catch|throw|true|false|null|undefined|npm|npx|pnpm|yarn|bun|GET|POST|PUT|PATCH|DELETE|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|REFERENCES|INT|TEXT|BOOLEAN|VARCHAR)\b|\b(?:GanttGL|GanttGroup|GanttTask|GanttRow|GanttProps|GanttApi|GanttThemeTokens|GanttThemeName|GanttLocale|GanttPopoverSlotProps|GanttCalendarOptions|GanttTreeDragSource|WebGLGanttRenderer|buildGanttQuads|resolveGanttTheme|layoutGroupsParallel|layoutGroupsSequential|addScheduleDays|diffScheduleDays|ensureGanttOffsets|shiftGroupTasks|reorderGanttTree|exportGanttToJSON|exportGanttToCSV|detectBrowserLocale|React|useState|useRef|useEffect|Promise|Date|JSON|Response|fetch)\b|\b\d+(?:\.\d+)?\b)/g;
 
-/** Lightweight, theme-aware syntax highlighter for TSX, TS, and Bash snippets. */
+/** Lightweight, theme-aware syntax highlighter for TSX, TS, JSON, SQL, and Bash snippets. */
 export function renderHighlightedLine(line: string, isDark: boolean): React.ReactNode {
   const trimmed = line.trim();
-  if (trimmed.startsWith('//') || trimmed.startsWith('#')) {
+  if (trimmed.startsWith('//') || trimmed.startsWith('#') || trimmed.startsWith('--')) {
     return (
-      <span style={{ color: isDark ? '#64748B' : '#64748B', fontStyle: 'italic' }}>
+      <span style={{ color: '#64748B', fontStyle: 'italic' }}>
         {line}
       </span>
     );

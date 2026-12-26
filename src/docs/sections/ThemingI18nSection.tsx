@@ -7,10 +7,10 @@ const h3 = { fontSize: '18px', fontWeight: 700, margin: '26px 0 8px' };
 
 export const themingI18nSection: DocSectionDef = {
   id: 'theming-i18n',
-  step: '06',
+  step: '07',
   category: 'ux',
-  badgeEn: 'STEP 6 · THEME',
-  badgeTr: 'ADIM 6 · TEMA',
+  badgeEn: 'STEP 7 · THEME',
+  badgeTr: 'ADIM 7 · TEMA',
   labelEn: 'Themes & i18n',
   labelTr: 'Temalar & Dil',
   titleEn: 'Dual-Bridge Theme Engine & Localization',

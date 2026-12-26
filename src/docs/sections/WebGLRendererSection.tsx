@@ -6,7 +6,7 @@ const h3 = { fontSize: '18px', fontWeight: 700, margin: '26px 0 8px' };
 
 export const webglRendererSection: DocSectionDef = {
   id: 'webgl-renderer',
-  step: '07',
+  step: '08',
   category: 'reference',
   badgeEn: 'ENGINE · WEBGL',
   badgeTr: 'MOTOR · WEBGL',

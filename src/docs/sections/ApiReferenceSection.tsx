@@ -6,7 +6,7 @@ const h3 = { fontSize: '18px', fontWeight: 700, margin: '26px 0 8px' };
 
 export const apiReferenceSection: DocSectionDef = {
   id: 'api-reference',
-  step: '08',
+  step: '09',
   category: 'reference',
   badgeEn: 'REFERENCE · API',
   badgeTr: 'REFERANS · API',

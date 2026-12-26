@@ -9,10 +9,10 @@ const h3 = { fontSize: '18px', fontWeight: 700, margin: '26px 0 8px' };
 
 export const interactionsSection: DocSectionDef = {
   id: 'interactions',
-  step: '04',
+  step: '05',
   category: 'ux',
-  badgeEn: 'STEP 4 · INTERACTION',
-  badgeTr: 'ADIM 4 · ETKİLEŞİM',
+  badgeEn: 'STEP 5 · INTERACTION',
+  badgeTr: 'ADIM 5 · ETKİLEŞİM',
   labelEn: 'Interactions & Zoom',
   labelTr: 'Etkileşim & Yakınlaştırma',
   titleEn: 'Drag, Resize, Reorder & Keyboard Shortcuts',
