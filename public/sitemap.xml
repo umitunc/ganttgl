@@ -41,6 +41,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ganttgl.truncgil.com/documentation/data-sources</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ganttgl.truncgil.com/documentation/calendar-layout</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>

@@ -164,6 +164,7 @@ flowchart TD
 
 - [Documentation Index](docs/INDEX.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Backend & Data Source Integration Guide](docs/BACKEND_INTEGRATION_GUIDE.md)
 - [API Reference](docs/API_REFERENCE.md)
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
 - [Usage Guide (EN)](docs/en/USAGE.md)

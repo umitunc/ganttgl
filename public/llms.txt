@@ -70,6 +70,7 @@ export default function App() {
 ## Documentation Routes
 - https://ganttgl.truncgil.com/documentation/quickstart
 - https://ganttgl.truncgil.com/documentation/data-model
+- https://ganttgl.truncgil.com/documentation/data-sources
 - https://ganttgl.truncgil.com/documentation/calendar-layout
 - https://ganttgl.truncgil.com/documentation/interactions
 - https://ganttgl.truncgil.com/documentation/events-slots

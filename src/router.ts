@@ -53,6 +53,12 @@ const DOC_META: Record<string, { titleEn: string; titleTr: string; descEn: strin
     descEn: 'Every GanttGroup and GanttTask field, dependencies, and controlled/uncontrolled usage.',
     descTr: 'GanttGroup ve GanttTask tüm alanları, bağımlılıklar ve controlled/uncontrolled kullanım.',
   },
+  'data-sources': {
+    titleEn: 'Data Sources & Backend REST API | GanttGL Docs',
+    titleTr: 'Veri Kaynakları & Backend API | GanttGL Dokümantasyon',
+    descEn: 'Connect GanttGL to local React state, JSON payloads, or remote SQL/REST APIs with optimistic updates.',
+    descTr: 'GanttGL yerel değişken, JSON veri şeması ve uzak REST/SQL backend entegrasyon rehberi.',
+  },
   'calendar-layout': {
     titleEn: 'Workday Calendar & Auto-Layout | GanttGL Docs',
     titleTr: 'İş Günü Takvimi & Otomatik Yerleşim | GanttGL Dokümantasyon',

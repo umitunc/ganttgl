@@ -119,3 +119,9 @@ export interface GanttGroup {
 - **How does GanttGL handle 500+ tasks?** Single unified scroll container with 2D viewport culling (rows + columns) and a single-draw-call WebGL canvas.
 - **What if WebGL is unavailable?** Automatic transparent fallback to Canvas 2D with identical layout and theming.
 - **Does GanttGL support dark/light themes and Turkish/English?** Yes: `apple-dark`, `apple-light`, `dark`, `light`, custom token overrides, and `en` / `tr` locales.
+
+## 10. Backend REST API Contract
+- `GET /api/projects/:id/gantt` -> `{ projectId, startDate, workdaysOnly, holidays, groups: GanttGroup[] }`
+- `PATCH /api/gantt/tasks/:id` -> `{ startDayOffset, durationDays, progress?, title? }`
+- `PATCH /api/gantt/groups/:id/shift` -> `{ deltaDays }`
+- `PUT /api/projects/:id/gantt/sync` -> `{ groups: GanttGroup[] }`
