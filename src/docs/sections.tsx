@@ -1,6 +1,6 @@
 import React from 'react';
-import { GanttGL } from '../../gantt';
-import { getArchitectureDemo, getSaasRoadmapDemo } from '../../studio/demoDatasets';
+import { GanttGL } from '../gantt';
+import { getArchitectureDemo, getSaasRoadmapDemo } from '../studio/demoDatasets';
 import { CodeBlock } from './components/CodeBlock';
 import { LiveDemoBox } from './components/LiveDemoBox';
 

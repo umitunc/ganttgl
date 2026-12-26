@@ -7,8 +7,8 @@ import { useSpaceHandPan } from '../hooks/useSpaceHandPan';
 import { GanttDayGuide } from './GanttDayGuide';
 
 interface GanttTimelineViewportProps {
-  scrollWrapRef: RefObject<HTMLDivElement | null>;
-  canvasRef: RefObject<HTMLCanvasElement | null>;
+  scrollWrapRef: RefObject<HTMLDivElement>;
+  canvasRef: RefObject<HTMLCanvasElement>;
   totalDays: number;
   dayWidth: number;
   rowHeight: number;
