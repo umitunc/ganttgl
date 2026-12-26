@@ -1,4 +1,4 @@
-# GanttGL v1.0.0 — WebGL & HTML5 Canvas Gantt Chart for React
+# GanttGL v1.0.1 — WebGL & HTML5 Canvas Gantt Chart for React
 
 > Zero-dependency, MIT-licensed WebGL & Canvas Gantt Chart for React 18/19 by Trunçgil Teknoloji. Single-draw-call batched GPU rendering, interactive drag & resize, tree drag-and-drop, workday calendar, dependency connectors, dual-bridge themes, and EN/TR localization.
 
