@@ -1,0 +1,181 @@
+import { type RefObject } from 'react';
+import type { GanttCalendarOptions } from '../types/gantt';
+import type { GanttLocale, GanttThemeTokens } from '../types/theme';
+import { addScheduleDays, formatShortDate } from '../core/CalendarEngine';
+import { getGanttDayFromOffsetX } from '../core/HitTestEngine';
+import { useSpaceHandPan } from '../hooks/useSpaceHandPan';
+import { GanttDayGuide } from './GanttDayGuide';
+
+interface GanttTimelineViewportProps {
+  scrollWrapRef: RefObject<HTMLDivElement | null>;
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  totalDays: number;
+  dayWidth: number;
+  rowHeight: number;
+  rowCount: number;
+  baseStartDate: Date;
+  calendarOptions: GanttCalendarOptions;
+  hoveredDay: number | null;
+  pinnedDay: number | null;
+  todayDayIndex: number | null;
+  isDragging: boolean;
+  cursorStyle: string;
+  theme: GanttThemeTokens;
+  locale: GanttLocale;
+  onScrollX: (scrollLeft: number) => void;
+  onHoverDay: (day: number | null) => void;
+  onTogglePinnedDay: (day: number) => void;
+  onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => void;
+  onPointerMove: (e: React.PointerEvent<HTMLCanvasElement>) => void;
+  onPointerUp: (e: React.PointerEvent<HTMLCanvasElement>) => void;
+  onDoubleClick: (e: React.MouseEvent<HTMLCanvasElement>) => void;
+  onPointerLeave: () => void;
+}
+
+/** Scrollable right timeline with adaptive date ruler, sticky WebGL canvas, and day guides. */
+export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
+  const {
+    scrollWrapRef, canvasRef, totalDays, dayWidth, rowHeight, rowCount,
+    baseStartDate, calendarOptions, hoveredDay, pinnedDay, todayDayIndex,
+    isDragging, cursorStyle, theme, locale,
+    onScrollX, onHoverDay, onTogglePinnedDay,
+    onPointerDown, onPointerMove, onPointerUp, onDoubleClick, onPointerLeave,
+  } = props;
+
+  const pan = useSpaceHandPan(scrollWrapRef);
+  const canvasHeight = Math.max(rowHeight, rowCount * rowHeight);
+  const totalCanvasWidth = totalDays * dayWidth;
+  const tickStep = dayWidth >= 26 ? 2 : dayWidth >= 16 ? 5 : 10;
+  const resolvedCursor = pan.isPanning ? 'grabbing' : pan.isSpacePressed ? 'grab' : isDragging ? 'grabbing' : cursorStyle;
+
+  return (
+    <div
+      ref={scrollWrapRef}
+      onScroll={(e) => onScrollX(e.currentTarget.scrollLeft)}
+      style={{ overflowX: 'auto', position: 'relative', minWidth: 0, background: theme.bg }}
+    >
+      <div
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          onHoverDay(getGanttDayFromOffsetX(e.clientX - rect.left, dayWidth, totalDays));
+        }}
+        onMouseLeave={() => onHoverDay(null)}
+        style={{ width: `${totalCanvasWidth}px`, position: 'relative' }}
+      >
+        {/* Date Ruler */}
+        <div
+          onPointerDown={(e) => pan.handlePanPointerDown(e)}
+          onPointerMove={(e) => pan.handlePanPointerMove(e)}
+          onPointerUp={(e) => pan.handlePanPointerUp(e)}
+          onPointerCancel={(e) => pan.handlePanPointerUp(e)}
+          onClick={(e) => {
+            if (pan.isSpacePressed || pan.isPanning) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            onTogglePinnedDay(getGanttDayFromOffsetX(e.clientX - rect.left, dayWidth, totalDays));
+          }}
+          style={{
+            height: '38px',
+            position: 'sticky',
+            top: 0,
+            zIndex: 12,
+            borderBottom: `1px solid ${theme.border}`,
+            backgroundColor: theme.bgRuler,
+            backgroundImage: `repeating-linear-gradient(to right, ${theme.border} 0, ${theme.border} 1px, transparent 1px, transparent ${dayWidth}px)`,
+            cursor: pan.isPanning ? 'grabbing' : pan.isSpacePressed ? 'grab' : 'pointer',
+            boxSizing: 'border-box',
+          }}
+        >
+          {Array.from({ length: Math.ceil(totalDays / tickStep) }, (_, idx) => {
+            const day = idx * tickStep;
+            const d = addScheduleDays(baseStartDate, day, calendarOptions);
+            return (
+              <div
+                key={day}
+                style={{
+                  position: 'absolute',
+                  left: `${day * dayWidth}px`,
+                  top: 0,
+                  height: '100%',
+                  paddingLeft: '6px',
+                  borderLeft: `1px solid ${theme.borderStrong}`,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  fontSize: '10.5px',
+                  color: theme.textSecondary,
+                  whiteSpace: 'nowrap',
+                  pointerEvents: 'none',
+                }}
+              >
+                <strong style={{ fontWeight: 700 }}>{formatShortDate(d, locale.code)}</strong>
+                <span style={{ fontSize: '9.5px', color: theme.textMuted }}>
+                  {locale.dayLabel} {day + 1}
+                </span>
+              </div>
+            );
+          })}
+
+          {todayDayIndex !== null && todayDayIndex >= 0 && todayDayIndex <= totalDays && (
+            <div
+              style={{
+                position: 'absolute',
+                left: `${todayDayIndex * dayWidth}px`,
+                bottom: 0,
+                padding: '1px 5px',
+                borderRadius: '4px 4px 0 0',
+                background: theme.danger,
+                color: '#ffffff',
+                fontSize: '9px',
+                fontWeight: 700,
+                pointerEvents: 'none',
+                transform: 'translateX(-50%)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {locale.todayLabel}
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Viewport-Sized WebGL Canvas */}
+        <div style={{ position: 'sticky', left: 0, width: '100%', height: `${canvasHeight}px` }}>
+          <canvas
+            ref={canvasRef}
+            onPointerDown={(e) => {
+              if (pan.handlePanPointerDown(e)) return;
+              onPointerDown(e);
+            }}
+            onPointerMove={(e) => {
+              if (pan.handlePanPointerMove(e)) return;
+              onPointerMove(e);
+            }}
+            onPointerUp={(e) => {
+              if (pan.handlePanPointerUp(e)) return;
+              onPointerUp(e);
+            }}
+            onPointerCancel={(e) => pan.handlePanPointerUp(e)}
+            onDoubleClick={(e) => {
+              if (pan.isSpacePressed || pan.isPanning) return;
+              onDoubleClick(e);
+            }}
+            onPointerLeave={onPointerLeave}
+            style={{
+              width: '100%',
+              height: `${canvasHeight}px`,
+              display: 'block',
+              cursor: resolvedCursor,
+              touchAction: 'none',
+            }}
+          />
+        </div>
+
+        {hoveredDay !== null && hoveredDay !== pinnedDay && (
+          <GanttDayGuide day={hoveredDay} dayWidth={dayWidth} baseStartDate={baseStartDate} calendarOptions={calendarOptions} pinned={false} theme={theme} locale={locale} />
+        )}
+        {pinnedDay !== null && (
+          <GanttDayGuide day={pinnedDay} dayWidth={dayWidth} baseStartDate={baseStartDate} calendarOptions={calendarOptions} pinned theme={theme} locale={locale} />
+        )}
+      </div>
+    </div>
+  );
+}
