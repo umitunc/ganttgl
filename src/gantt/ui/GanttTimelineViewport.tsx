@@ -133,7 +133,7 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
           <div
             style={{
               position: 'absolute',
-              left: `${todayDayIndex * dayWidth}px`,
+              left: todayDayIndex === 0 ? '2px' : `${todayDayIndex * dayWidth}px`,
               bottom: 0,
               padding: '1px 5px',
               borderRadius: '4px 4px 0 0',
@@ -142,7 +142,7 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
               fontSize: '9px',
               fontWeight: 700,
               pointerEvents: 'none',
-              transform: 'translateX(-50%)',
+              transform: todayDayIndex === 0 ? 'none' : 'translateX(-50%)',
               whiteSpace: 'nowrap',
             }}
           >
