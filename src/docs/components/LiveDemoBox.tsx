@@ -1,5 +1,6 @@
 import React from 'react';
 import type { DocThemeColors } from '../types';
+import { MaterialIcon } from '../../components/MaterialIcon';
 
 interface LiveDemoBoxProps {
   title: string;
@@ -33,9 +34,13 @@ export const LiveDemoBox: React.FC<LiveDemoBoxProps> = ({
           color: colors.accent,
           textTransform: 'uppercase',
           letterSpacing: '0.04em',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '5px',
         }}
       >
-        ● {title}
+        <MaterialIcon name="play_circle" size={15} filled color={colors.accent} />
+        <span>{title}</span>
       </div>
       {subtitle && (
         <div style={{ fontSize: '12.5px', color: colors.muted, marginTop: '3px' }}>

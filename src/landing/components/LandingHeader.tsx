@@ -1,5 +1,6 @@
 import React from 'react';
 import { GanttGLLogo } from '../../components/GanttGLLogo';
+import { MaterialIcon } from '../../components/MaterialIcon';
 import { GITHUB_REPO_URL, type LandingColors } from '../theme';
 
 interface LandingHeaderProps {
@@ -24,6 +25,9 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
     cursor: 'pointer',
     padding: '6px 10px',
     borderRadius: '8px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
   };
 
   return (
@@ -36,13 +40,15 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
       <nav style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <a href="#features" style={{ ...navBtn, textDecoration: 'none' }}>{isTR ? 'Özellikler' : 'Features'}</a>
         <a href="#compare" style={{ ...navBtn, textDecoration: 'none' }}>{isTR ? 'Karşılaştır' : 'Compare'}</a>
-        <button type="button" onClick={onOpenDocs} style={navBtn}>{isTR ? 'Dokümantasyon' : 'Docs'}</button>
+        <button type="button" onClick={onOpenDocs} style={navBtn}>
+          {isTR ? 'Dokümantasyon' : 'Docs'}
+        </button>
         <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" style={{ ...navBtn, textDecoration: 'none' }}>GitHub</a>
         <button type="button" onClick={onToggleLang} style={{ ...navBtn, border: `1px solid ${colors.border}`, color: colors.text }}>
           {isTR ? 'EN' : 'TR'}
         </button>
-        <button type="button" onClick={onToggleTheme} aria-label="Toggle theme" style={{ ...navBtn, border: `1px solid ${colors.border}`, color: colors.text }}>
-          {isDark ? '☀️' : '🌙'}
+        <button type="button" onClick={onToggleTheme} aria-label="Toggle theme" style={{ ...navBtn, border: `1px solid ${colors.border}`, color: colors.text, padding: '6px 8px' }}>
+          <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={17} />
         </button>
         <button
           type="button"
@@ -56,9 +62,13 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             fontSize: '13px',
             fontWeight: 700,
             cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
           }}
         >
-          {isTR ? 'Canlı Stüdyo' : 'Live Studio'}
+          <MaterialIcon name="play_arrow" size={16} filled />
+          <span>{isTR ? 'Canlı Stüdyo' : 'Live Studio'}</span>
         </button>
       </nav>
     </header>

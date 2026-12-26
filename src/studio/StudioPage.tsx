@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GanttGL, GANTTGL_VERSION, type GanttApi, type GanttGroup, type GanttThemeName } from '../gantt';
 import { GanttGLLogo } from '../components/GanttGLLogo';
+import { MaterialIcon } from '../components/MaterialIcon';
 import { createDemoDataset, type DemoDatasetKey } from './demoDatasets';
 
 interface StudioPageProps {
@@ -74,7 +75,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
   const pillBtn = (active: boolean): React.CSSProperties => ({
     height: '30px',
-    padding: '0 11px',
+    padding: '0 10px',
     borderRadius: '7px',
     border: `1px solid ${active ? accent : border}`,
     background: active ? (isDark ? 'rgba(56,189,248,0.16)' : '#EFF6FF') : 'transparent',
@@ -83,6 +84,9 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     fontWeight: 600,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
   });
 
   const taskCount = groups.reduce((s, g) => s + g.items.length, 0);
@@ -90,24 +94,26 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   return (
     <div style={{ minHeight: '100vh', background: bg, color: text, display: 'flex', flexDirection: 'column' }}>
       <header style={{ height: '58px', padding: '0 20px', borderBottom: `1px solid ${border}`, background: surface, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button type="button" onClick={onOpenLanding} style={{ display: 'inline-flex', alignItems: 'center', gap: '9px', border: 'none', background: 'transparent', color: text, cursor: 'pointer', padding: 0 }}>
             <GanttGLLogo size={28} />
             <span style={{ fontWeight: 800, fontSize: '16px', letterSpacing: '-0.02em' }}>GanttGL</span>
           </button>
           <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: isDark ? 'rgba(56,189,248,0.16)' : '#EFF6FF', color: accent }}>
-            {isTR ? 'Canlı Stüdyo' : 'Live Studio'} · {taskCount} {isTR ? 'görev' : 'tasks'}
+            {isTR ? 'Canlı Stüdyo' : 'Live Studio'} · {taskCount}
           </span>
           <span style={{ fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '999px', border: `1px solid ${border}`, color: muted }}>
             {rendererMode}
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <button type="button" onClick={onOpenLanding} style={pillBtn(false)}>{isTR ? 'Ana Sayfa' : 'Home'}</button>
           <button type="button" onClick={onOpenDocs} style={pillBtn(false)}>{isTR ? 'Dokümantasyon' : 'Docs'}</button>
           <button type="button" onClick={onToggleLang} style={pillBtn(false)}>{isTR ? 'EN' : 'TR'}</button>
-          <button type="button" onClick={onToggleTheme} style={pillBtn(false)}>{isDark ? '☀️' : '🌙'}</button>
+          <button type="button" onClick={onToggleTheme} aria-label="Toggle theme" style={{ ...pillBtn(false), padding: '0 8px' }}>
+            <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={16} />
+          </button>
         </div>
       </header>
 
@@ -115,13 +121,14 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 14px', borderRadius: '12px', border: `1px solid ${border}`, background: surface }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             <button type="button" style={pillBtn(datasetKey === 'architecture')} onClick={() => switchDataset('architecture')}>
-              {isTR ? 'Mimari Proje' : 'Architectural'}
+              {isTR ? 'Mimari' : 'Architecture'}
             </button>
             <button type="button" style={pillBtn(datasetKey === 'saas')} onClick={() => switchDataset('saas')}>
-              {isTR ? 'SaaS Yol Haritası' : 'SaaS Roadmap'}
+              SaaS
             </button>
             <button type="button" style={pillBtn(datasetKey === 'stress500')} onClick={() => switchDataset('stress500')}>
-              {isTR ? '500 Görev Stres Testi' : '500-Task Stress Test'}
+              <MaterialIcon name="bolt" size={14} />
+              <span>{isTR ? '500 Görev' : '500 Tasks'}</span>
             </button>
           </div>
 
@@ -137,10 +144,10 @@ export const StudioPage: React.FC<StudioPageProps> = ({
               <option value="dark">dark</option>
               <option value="light">light</option>
             </select>
-            <button type="button" style={pillBtn(editable)} onClick={() => setEditable((v) => !v)}>{isTR ? 'Düzenlenebilir' : 'Editable'}</button>
-            <button type="button" style={pillBtn(workdaysOnly)} onClick={() => setWorkdaysOnly((v) => !v)}>{isTR ? 'İş Günleri' : 'Workdays'}</button>
+            <button type="button" style={pillBtn(editable)} onClick={() => setEditable((v) => !v)}>{isTR ? 'Düzenle' : 'Edit'}</button>
+            <button type="button" style={pillBtn(workdaysOnly)} onClick={() => setWorkdaysOnly((v) => !v)}>{isTR ? 'İş Günü' : 'Workdays'}</button>
             <button type="button" style={pillBtn(showProgress)} onClick={() => setShowProgress((v) => !v)}>{isTR ? 'İlerleme' : 'Progress'}</button>
-            <button type="button" style={pillBtn(showDependencies)} onClick={() => setShowDependencies((v) => !v)}>{isTR ? 'Bağımlılıklar' : 'Deps'}</button>
+            <button type="button" style={pillBtn(showDependencies)} onClick={() => setShowDependencies((v) => !v)}>{isTR ? 'Bağımlılık' : 'Deps'}</button>
             <button type="button" style={pillBtn(showTodayMarker)} onClick={() => setShowTodayMarker((v) => !v)}>{isTR ? 'Bugün' : 'Today'}</button>
             <button type="button" style={pillBtn(false)} onClick={() => apiRef.current && downloadText('gantt-schedule.json', apiRef.current.exportJSON(), 'application/json')}>JSON</button>
             <button type="button" style={pillBtn(false)} onClick={() => apiRef.current && downloadText('gantt-schedule.csv', apiRef.current.exportCSV(), 'text/csv')}>CSV</button>
@@ -180,8 +187,8 @@ export const StudioPage: React.FC<StudioPageProps> = ({
             onClick={() => setShowLogs((v) => !v)}
             style={{ width: '100%', padding: '10px 14px', border: 'none', background: 'transparent', color: text, display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', fontSize: '12.5px', fontWeight: 700 }}
           >
-            <span>{isTR ? 'Canlı Olay Konsolu' : 'Live Event Console'} ({logs.length})</span>
-            <span style={{ color: muted }}>{showLogs ? '▾' : '▸'}</span>
+            <span>{isTR ? 'Olay Konsolu' : 'Event Console'} ({logs.length})</span>
+            <MaterialIcon name={showLogs ? 'expand_more' : 'chevron_right'} size={18} color={muted} />
           </button>
           {showLogs && (
             <div style={{ borderTop: `1px solid ${border}`, maxHeight: '160px', overflowY: 'auto', padding: '8px 14px', fontFamily: 'JetBrains Mono, monospace', fontSize: '11.5px', display: 'grid', gap: '4px' }}>

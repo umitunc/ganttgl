@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { DocThemeColors } from '../types';
+import { MaterialIcon } from '../../components/MaterialIcon';
 import { renderHighlightedLine } from '../utils/syntaxHighlighter';
 
 interface CodeBlockProps {
@@ -99,9 +100,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
             fontSize: '11.5px',
             fontWeight: 600,
             cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
           }}
         >
-          {copied ? (isTR ? '✓ Kopyalandı' : '✓ Copied') : isTR ? 'Kopyala' : 'Copy'}
+          <MaterialIcon name={copied ? 'check' : 'content_copy'} size={13} />
+          <span>{copied ? (isTR ? 'Kopyalandı' : 'Copied') : isTR ? 'Kopyala' : 'Copy'}</span>
         </button>
       </div>
 

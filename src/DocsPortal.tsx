@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { GanttGLLogo } from './components/GanttGLLogo';
+import { MaterialIcon } from './components/MaterialIcon';
 import { DOC_SECTIONS } from './docs/sectionRegistry';
 import {
   DOC_CATEGORY_LABELS,
@@ -141,9 +142,9 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
             type="button"
             aria-label={isTR ? 'Temayı değiştir' : 'Toggle theme'}
             onClick={onToggleTheme}
-            style={navBtn}
+            style={{ ...navBtn, display: 'inline-flex', alignItems: 'center', padding: '0 8px' }}
           >
-            {isDark ? '☀️' : '🌙'}
+            <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={16} />
           </button>
         </div>
       </header>

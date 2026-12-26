@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { GanttGL, GANTTGL_VERSION } from '../../gantt';
+import { MaterialIcon } from '../../components/MaterialIcon';
 import { getArchitectureDemo } from '../../studio/demoDatasets';
 import type { LandingColors } from '../theme';
 
@@ -42,11 +43,30 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       </p>
 
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '22px' }}>
-        <button type="button" onClick={onOpenStudio} style={{ height: '44px', padding: '0 22px', borderRadius: '10px', border: 'none', background: colors.ctaGradient, color: '#fff', fontSize: '14.5px', fontWeight: 700, cursor: 'pointer' }}>
-          {isTR ? '🚀 Canlı Stüdyoyu Aç (500 Görev)' : '🚀 Open Live Studio (500 Tasks)'}
+        <button
+          type="button"
+          onClick={onOpenStudio}
+          style={{
+            height: '44px', padding: '0 22px', borderRadius: '10px', border: 'none',
+            background: colors.ctaGradient, color: '#fff', fontSize: '14.5px', fontWeight: 700,
+            cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px',
+          }}
+        >
+          <MaterialIcon name="play_arrow" size={19} filled />
+          <span>{isTR ? 'Canlı Stüdyo' : 'Live Studio'}</span>
         </button>
-        <button type="button" onClick={onOpenDocs} style={{ height: '44px', padding: '0 22px', borderRadius: '10px', border: `1px solid ${colors.cardBorder}`, background: colors.card, color: colors.text, fontSize: '14.5px', fontWeight: 700, cursor: 'pointer' }}>
-          {isTR ? '📚 Dokümantasyon' : '📚 Documentation'}
+        <button
+          type="button"
+          onClick={onOpenDocs}
+          style={{
+            height: '44px', padding: '0 22px', borderRadius: '10px',
+            border: `1px solid ${colors.cardBorder}`, background: colors.card, color: colors.text,
+            fontSize: '14.5px', fontWeight: 700, cursor: 'pointer',
+            display: 'inline-flex', alignItems: 'center', gap: '7px',
+          }}
+        >
+          <MaterialIcon name="menu_book" size={18} />
+          <span>{isTR ? 'Dokümantasyon' : 'Docs'}</span>
         </button>
       </div>
 
@@ -60,22 +80,19 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             type="button"
             onClick={() => onCopy(item.key, item.cmd)}
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '9px 14px',
-              borderRadius: '9px',
-              border: `1px solid ${colors.border}`,
-              background: isDark ? '#0B1120' : '#FFFFFF',
-              color: colors.text,
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: '12.5px',
-              cursor: 'pointer',
+              display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '9px 14px',
+              borderRadius: '9px', border: `1px solid ${colors.border}`,
+              background: isDark ? '#0B1120' : '#FFFFFF', color: colors.text,
+              fontFamily: 'JetBrains Mono, monospace', fontSize: '12.5px', cursor: 'pointer',
             }}
           >
             <span style={{ color: colors.accent }}>$</span>
             <span>{item.cmd}</span>
-            <span style={{ fontSize: '11px', color: colors.muted }}>{copiedKey === item.key ? '✓' : 'Copy'}</span>
+            <MaterialIcon
+              name={copiedKey === item.key ? 'check' : 'content_copy'}
+              size={14}
+              color={copiedKey === item.key ? '#10B981' : colors.muted}
+            />
           </button>
         ))}
       </div>

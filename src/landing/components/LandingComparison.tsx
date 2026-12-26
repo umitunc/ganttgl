@@ -1,4 +1,5 @@
 import React from 'react';
+import { MaterialIcon } from '../../components/MaterialIcon';
 import type { LandingColors } from '../theme';
 
 interface LandingComparisonProps {
@@ -6,15 +7,32 @@ interface LandingComparisonProps {
   colors: LandingColors;
 }
 
+type CellVal = string | { icon: 'check_circle' | 'warning' | 'cancel'; color: string; label: string };
+
+function renderCell(val: CellVal) {
+  if (typeof val === 'string') return val;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+      <MaterialIcon name={val.icon} size={16} color={val.color} />
+      <span>{val.label}</span>
+    </span>
+  );
+}
+
 export const LandingComparison: React.FC<LandingComparisonProps> = ({ isTR, colors }) => {
-  const rows = [
+  const yes: CellVal = { icon: 'check_circle', color: '#10B981', label: isTR ? 'Dahili' : 'Built-in' };
+  const partial: CellVal = { icon: 'warning', color: '#F59E0B', label: isTR ? 'Kısmi' : 'Partial' };
+  const extra: CellVal = { icon: 'warning', color: '#F59E0B', label: isTR ? 'Ek Kurulum' : 'Extra Setup' };
+  const manual: CellVal = { icon: 'cancel', color: '#EF4444', label: isTR ? 'Manuel' : 'Manual' };
+
+  const rows: Array<[string, CellVal, CellVal, CellVal]> = [
     [isTR ? 'Lisans' : 'License', 'MIT ($0 / yr)', isTR ? 'Ticari ($900+ / yıl)' : 'Commercial ($900+ / yr)', 'MIT'],
     [isTR ? 'Render Motoru' : 'Rendering Engine', 'WebGL Single Draw Call', 'DOM / SVG Nodes', 'DOM / SVG Nodes'],
-    [isTR ? 'Çalışma Zamanı Bağımlılığı' : 'Runtime Dependencies', '0', 'Multiple', '3–10+'],
-    [isTR ? 'Sürükle, Boyutlandır & Sırala' : 'Drag, Resize & Tree Reorder', '✅ Built-in', '✅ Built-in', isTR ? '⚠️ Kısmi' : '⚠️ Partial'],
-    [isTR ? 'İş Günü & Tatil Takvimi' : 'Workdays & Holidays', '✅ Built-in', '✅ Built-in', '❌ Manual'],
-    [isTR ? 'Bağımlılık Okları' : 'Dependency Connectors', '✅ Built-in', '✅ Built-in', isTR ? '⚠️ Kısmi' : '⚠️ Partial'],
-    [isTR ? 'Dual-Bridge Dark/Light + TR/EN' : 'Dual-Bridge Themes + EN/TR', '✅ Built-in', '⚠️ Extra Setup', '❌ Manual'],
+    [isTR ? 'Bağımlılıklar' : 'Runtime Dependencies', '0', isTR ? 'Çoklu' : 'Multiple', '3–10+'],
+    [isTR ? 'Sürükle, Boyutlandır & Sırala' : 'Drag, Resize & Reorder', yes, yes, partial],
+    [isTR ? 'İş Günü & Tatil Takvimi' : 'Workdays & Holidays', yes, yes, manual],
+    [isTR ? 'Bağımlılık Okları' : 'Dependency Connectors', yes, yes, partial],
+    [isTR ? 'Tema Motoru + TR/EN' : 'Dual-Bridge Themes + EN/TR', yes, extra, manual],
   ];
 
   const faqs = isTR
@@ -41,17 +59,17 @@ export const LandingComparison: React.FC<LandingComparisonProps> = ({ isTR, colo
               <tr style={{ borderBottom: `1px solid ${colors.border}` }}>
                 <th style={{ textAlign: 'left', padding: '14px 16px', color: colors.muted }}>{isTR ? 'Özellik' : 'Feature'}</th>
                 <th style={{ textAlign: 'left', padding: '14px 16px', color: colors.accent }}>GanttGL</th>
-                <th style={{ textAlign: 'left', padding: '14px 16px', color: colors.muted }}>{isTR ? 'Ticari Gantt Paketleri' : 'Commercial Suites'}</th>
-                <th style={{ textAlign: 'left', padding: '14px 16px', color: colors.muted }}>{isTR ? 'Standart DOM Kütüphaneleri' : 'DOM Libraries'}</th>
+                <th style={{ textAlign: 'left', padding: '14px 16px', color: colors.muted }}>{isTR ? 'Ticari Paketler' : 'Commercial Suites'}</th>
+                <th style={{ textAlign: 'left', padding: '14px 16px', color: colors.muted }}>{isTR ? 'DOM Kütüphaneleri' : 'DOM Libraries'}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r[0]} style={{ borderBottom: `1px solid ${colors.border}` }}>
                   <td style={{ padding: '12px 16px', fontWeight: 600 }}>{r[0]}</td>
-                  <td style={{ padding: '12px 16px', fontWeight: 700, color: colors.accent }}>{r[1]}</td>
-                  <td style={{ padding: '12px 16px', color: colors.muted }}>{r[2]}</td>
-                  <td style={{ padding: '12px 16px', color: colors.muted }}>{r[3]}</td>
+                  <td style={{ padding: '12px 16px', fontWeight: 700, color: colors.accent }}>{renderCell(r[1])}</td>
+                  <td style={{ padding: '12px 16px', color: colors.muted }}>{renderCell(r[2])}</td>
+                  <td style={{ padding: '12px 16px', color: colors.muted }}>{renderCell(r[3])}</td>
                 </tr>
               ))}
             </tbody>
