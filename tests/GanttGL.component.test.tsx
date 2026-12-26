@@ -1,0 +1,83 @@
+import { createRef } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { GanttGL, type GanttApi, type GanttGroup } from '../src/gantt';
+
+const initialGroups: GanttGroup[] = [
+  {
+    id: 'g1',
+    name: 'Living Room',
+    items: [
+      { id: 't1', title: 'Concept Design', startDayOffset: 0, durationDays: 3, progress: 100, assignee: 'Alex' },
+      { id: 't2', title: 'Lighting Install', startDayOffset: 3, durationDays: 4, progress: 50, dependencies: ['t1'] },
+    ],
+  },
+  {
+    id: 'g2',
+    name: 'Kitchen',
+    items: [{ id: 't3', title: 'Cabinetry', startDayOffset: 7, durationDays: 5, progress: 25 }],
+  },
+];
+
+describe('<GanttGL />', () => {
+  it('renders groups, tasks, and duration badge in EN and TR locales', () => {
+    const { rerender } = render(<GanttGL defaultGroups={initialGroups} locale="en" theme="apple-dark" />);
+    expect(screen.getByText('Living Room')).toBeInTheDocument();
+    expect(screen.getByText('Concept Design')).toBeInTheDocument();
+    expect(screen.getByText(/Total Duration: 12 workdays/i)).toBeInTheDocument();
+
+    rerender(<GanttGL defaultGroups={initialGroups} locale="tr" theme="apple-light" />);
+    expect(screen.getByText(/Toplam Süre: 12 iş günü/i)).toBeInTheDocument();
+  });
+
+  it('toggles group collapse/expand on group row click', () => {
+    render(<GanttGL defaultGroups={initialGroups} locale="en" />);
+    expect(screen.getByText('Concept Design')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Living Room'));
+    expect(screen.queryByText('Concept Design')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Living Room'));
+    expect(screen.getByText('Concept Design')).toBeInTheDocument();
+  });
+
+  it('opens info popover on click and saves edits from edit popover', () => {
+    const onChange = vi.fn();
+    render(<GanttGL defaultGroups={initialGroups} onChange={onChange} locale="en" editable />);
+    fireEvent.click(screen.getByText('Concept Design'));
+    expect(screen.getByRole('dialog', { name: 'Task Details' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    const editDialog = screen.getByRole('dialog', { name: 'Edit Task' });
+    expect(editDialog).toBeInTheDocument();
+
+    const titleInput = editDialog.querySelector('input[type="text"], input:not([type])') as HTMLInputElement;
+    fireEvent.change(titleInput, { target: { value: 'Updated Concept' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onChange).toHaveBeenCalled();
+    expect(onChange.mock.calls[0][0][0].items[0].title).toBe('Updated Concept');
+  });
+
+  it('confirms and applies Parallel layout and supports Undo/Redo', () => {
+    const onLayoutChange = vi.fn();
+    render(<GanttGL defaultGroups={initialGroups} onLayoutChange={onLayoutChange} locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start Groups in Parallel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, Run in Parallel' }));
+    expect(onLayoutChange).toHaveBeenCalledWith('parallel', expect.any(Array));
+    expect(screen.getByText(/Total Duration: 7 workdays/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByText(/Total Duration: 12 workdays/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
+    expect(screen.getByText(/Total Duration: 7 workdays/i)).toBeInTheDocument();
+  });
+
+  it('supports zoom controls, view presets, and imperative GanttApi ref', () => {
+    const ref = createRef<GanttApi>();
+    render(<GanttGL ref={ref} defaultGroups={initialGroups} locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: /Zoom In/i }));
+    expect(screen.getByText('114%')).toBeInTheDocument();
+
+    expect(ref.current?.getSummary().taskCount).toBe(3);
+    expect(ref.current?.exportJSON()).toContain('Concept Design');
+    expect(ref.current?.exportCSV()).toContain('Living Room');
+  });
+});
