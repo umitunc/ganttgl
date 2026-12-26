@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GanttCalendarOptions, GanttTask, PopoverAnchorRect } from '../types/gantt';
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
 import { addScheduleDays, formatShortDate } from '../core/CalendarEngine';
+import { getGanttScrollbarStyle } from '../theme/scrollbarStyle';
 import { CloseIcon } from './GanttIcons';
 
 interface GanttEditPopoverProps {
@@ -147,10 +148,7 @@ export function GanttEditPopover({
         fontFamily: theme.fontFamily,
         display: 'grid',
         gap: '10px',
-        colorScheme: theme.isDark ? 'dark' : 'light',
-        ['--gantt-sb-track' as string]: theme.scrollbarTrack,
-        ['--gantt-sb-thumb' as string]: theme.scrollbarThumb,
-        ['--gantt-sb-thumb-hover' as string]: theme.scrollbarThumbHover,
+        ...getGanttScrollbarStyle(theme),
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>

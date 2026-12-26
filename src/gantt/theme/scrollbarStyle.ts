@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react';
+import type { GanttThemeTokens } from '../types/theme';
+
 const STYLE_ELEMENT_ID = 'ganttgl-scrollbar-styles';
 
 const SCROLLBAR_CSS = `
@@ -34,4 +37,14 @@ export function ensureGanttScrollbarStyles(): void {
   styleEl.id = STYLE_ELEMENT_ID;
   styleEl.textContent = SCROLLBAR_CSS;
   document.head.appendChild(styleEl);
+}
+
+/** Returns inline colorScheme and CSS variables syncing scrollbars with the active theme. */
+export function getGanttScrollbarStyle(theme: GanttThemeTokens): CSSProperties {
+  return {
+    colorScheme: theme.isDark ? 'dark' : 'light',
+    ['--gantt-sb-track' as string]: theme.scrollbarTrack,
+    ['--gantt-sb-thumb' as string]: theme.scrollbarThumb,
+    ['--gantt-sb-thumb-hover' as string]: theme.scrollbarThumbHover,
+  };
 }
