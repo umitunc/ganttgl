@@ -1,25 +1,47 @@
 import React from 'react';
+import type { DocThemeColors } from '../types';
 
 interface LiveDemoBoxProps {
   title: string;
-  isDark: boolean;
+  subtitle?: string;
+  colors: DocThemeColors;
   children: React.ReactNode;
 }
 
-export const LiveDemoBox: React.FC<LiveDemoBoxProps> = ({ title, isDark, children }) => (
+export const LiveDemoBox: React.FC<LiveDemoBoxProps> = ({
+  title,
+  subtitle,
+  colors,
+  children,
+}) => (
   <div
     style={{
       borderRadius: '12px',
-      border: `1px solid ${isDark ? 'rgba(56,189,248,0.25)' : '#CBD5E1'}`,
-      background: isDark ? '#0F172A' : '#FFFFFF',
-      padding: '12px',
-      margin: '16px 0',
+      border: `1px solid ${colors.border}`,
+      background: colors.surface,
+      padding: '14px',
+      margin: '18px 0 24px',
       display: 'grid',
       gap: '10px',
     }}
   >
-    <div style={{ fontSize: '11.5px', fontWeight: 700, color: isDark ? '#38BDF8' : '#2563EB', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-      ● {title}
+    <div>
+      <div
+        style={{
+          fontSize: '11.5px',
+          fontWeight: 700,
+          color: colors.accent,
+          textTransform: 'uppercase',
+          letterSpacing: '0.04em',
+        }}
+      >
+        ● {title}
+      </div>
+      {subtitle && (
+        <div style={{ fontSize: '12.5px', color: colors.muted, marginTop: '3px' }}>
+          {subtitle}
+        </div>
+      )}
     </div>
     {children}
   </div>
