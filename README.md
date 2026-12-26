@@ -56,8 +56,23 @@ const groups: GanttGroup[] = [
     name: 'Phase 1 · Discovery',
     color: '#2563eb',
     items: [
-      { id: 't1', title: 'Stakeholder Interviews', startDayOffset: 0, durationDays: 3, progress: 100, assignee: 'Alex' },
-      { id: 't2', title: 'Architecture RFC', startDayOffset: 3, durationDays: 4, progress: 75, assignee: 'Maya', dependencies: ['t1'] },
+      {
+        id: 't1',
+        title: 'Stakeholder Interviews',
+        startDayOffset: 0,
+        durationDays: 3,
+        progress: 100,
+        assignee: 'Alex',
+      },
+      {
+        id: 't2',
+        title: 'Architecture RFC',
+        startDayOffset: 3,
+        durationDays: 4,
+        progress: 75,
+        assignee: 'Maya',
+        dependencies: ['t1'],
+      },
     ],
   },
 ];

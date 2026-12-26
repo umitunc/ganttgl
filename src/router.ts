@@ -37,10 +37,22 @@ const DOC_META: Record<string, { titleEn: string; titleTr: string; descEn: strin
     descTr: 'npm veya npx ganttgl init ile GanttGL kurun ve saniyeler içinde WebGL React Gantt çizelgesi oluşturun.',
   },
   'data-model': {
-    titleEn: 'Data Model & Dependencies | GanttGL Docs',
-    titleTr: 'Veri Modeli & Bağımlılıklar | GanttGL Dokümantasyon',
-    descEn: 'Understand GanttGroup, GanttTask, day offsets, dependencies, and controlled/uncontrolled usage.',
-    descTr: 'GanttGroup, GanttTask, gün kaydırma, bağımlılıklar ve controlled/uncontrolled kullanım.',
+    titleEn: 'Data Model & State Modes | GanttGL Docs',
+    titleTr: 'Veri Modeli & State Modları | GanttGL Dokümantasyon',
+    descEn: 'Every GanttGroup and GanttTask field, dependencies, and controlled/uncontrolled usage.',
+    descTr: 'GanttGroup ve GanttTask tüm alanları, bağımlılıklar ve controlled/uncontrolled kullanım.',
+  },
+  'calendar-layout': {
+    titleEn: 'Workday Calendar & Auto-Layout | GanttGL Docs',
+    titleTr: 'İş Günü Takvimi & Otomatik Yerleşim | GanttGL Dokümantasyon',
+    descEn: 'Skip weekends and custom ISO holidays, mark Today, and use parallel/sequential layout helpers.',
+    descTr: 'Hafta sonları ve resmi tatilleri atlayın, Bugün çizgisini gösterin ve otomatik yerleşim kullanın.',
+  },
+  'events-slots': {
+    titleEn: 'Lifecycle Events & Custom Slots | GanttGL Docs',
+    titleTr: 'Yaşam Döngüsü Olayları & Özel Slotlar | GanttGL Dokümantasyon',
+    descEn: 'All 13 event callbacks and custom renderInfoPopover, renderEditPopover, renderToolbarExtra slots.',
+    descTr: '13 olay callback’i ve özel popover / toolbar slot özelleştirme rehberi.',
   },
   'webgl-renderer': {
     titleEn: 'Batched WebGL Renderer | GanttGL Docs',
