@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ganttBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="bar1" x1="12" y1="18" x2="42" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="bar2" x1="20" y1="32" x2="52" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="bar3" x1="28" y1="46" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#ganttBg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+  <path d="M16 14v36M32 14v36M48 14v36" stroke="rgba(148,163,184,0.18)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <rect x="12" y="15" width="30" height="8" rx="4" fill="url(#bar1)"/>
+  <rect x="20" y="28" width="32" height="8" rx="4" fill="url(#bar2)"/>
+  <rect x="28" y="41" width="22" height="8" rx="4" fill="url(#bar3)"/>
+  <circle cx="48" cy="19" r="3" fill="#FBBF24"/>
+</svg>

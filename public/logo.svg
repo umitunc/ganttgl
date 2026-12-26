@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ganttBg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="bar1" x1="24" y1="36" x2="84" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="bar2" x1="40" y1="64" x2="104" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="bar3" x1="56" y1="92" x2="100" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="url(#ganttBg)"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="30.5" stroke="rgba(148,163,184,0.28)" stroke-width="3"/>
+  <path d="M32 28v72M64 28v72M96 28v72" stroke="rgba(148,163,184,0.18)" stroke-width="2.5" stroke-dasharray="6 6"/>
+  <rect x="24" y="30" width="60" height="16" rx="8" fill="url(#bar1)"/>
+  <rect x="40" y="56" width="64" height="16" rx="8" fill="url(#bar2)"/>
+  <rect x="56" y="82" width="44" height="16" rx="8" fill="url(#bar3)"/>
+  <circle cx="96" cy="38" r="6" fill="#FBBF24"/>
+</svg>

@@ -1,0 +1,56 @@
+# GanttGL v1.0.0 — WebGL & HTML5 Canvas Gantt Chart for React
+
+> Zero-dependency, MIT-licensed WebGL & Canvas Gantt Chart for React 18/19 by Trunçgil Teknoloji. Single-draw-call batched GPU rendering, interactive drag & resize, tree drag-and-drop, workday calendar, dependency connectors, dual-bridge themes, and EN/TR localization.
+
+## Official Links & Entity Identity
+- **Website**: https://ganttgl.truncgil.com
+- **Live Studio Demo**: https://ganttgl.truncgil.com/demo
+- **Documentation Portal**: https://ganttgl.truncgil.com/documentation
+- **NPM Package**: https://www.npmjs.com/package/ganttgl
+- **GitHub Repository**: https://github.com/umitunc/ganttgl
+- **Creator / Organization**: Trunçgil Teknoloji (https://www.truncgil.com)
+- **License**: MIT (100% Free, Open Source, Zero Runtime Dependencies)
+
+## Installation
+```bash
+npm install ganttgl
+# Or scaffold a ready-to-use <GanttGLBoard /> component into an existing React app:
+npx ganttgl init
+# Or create a standalone Vite + React + TypeScript + GanttGL app:
+npx ganttgl create my-gantt-app
+```
+
+## Minimal React Usage Example
+```tsx
+import { GanttGL, type GanttGroup } from 'ganttgl';
+
+const groups: GanttGroup[] = [
+  {
+    id: 'phase-1',
+    name: 'Discovery',
+    items: [
+      { id: 't1', title: 'Scope & Research', startDayOffset: 0, durationDays: 3, progress: 100 },
+      { id: 't2', title: 'Architecture', startDayOffset: 3, durationDays: 4, progress: 65, dependencies: ['t1'] },
+    ],
+  },
+];
+
+export default function App() {
+  return <GanttGL defaultGroups={groups} theme="apple-dark" locale="en" workdaysOnly />;
+}
+```
+
+## Core Capabilities
+- **Batched WebGL Renderer**: Single GPU draw call per frame with O(visible columns) grid culling and automatic Canvas 2D fallback.
+- **Interactive Scheduling**: Horizontal bar drag, left/right edge resize, group shift, tree drag-and-drop reordering, Space hand-pan, Ctrl+Wheel/Keyboard zoom, and 50-step Undo/Redo.
+- **Workday Calendar & Dependencies**: Mon–Fri skipping + custom ISO holiday list, finish-to-start dependency connectors, and live Today marker.
+- **Dual-Bridge Themes & i18n**: `apple-dark`, `apple-light`, `dark`, `light`, partial token overrides, and `en`/`tr` locales.
+- **Imperative API & Export**: `ref` methods for zoom, scroll, expand/collapse, auto-layout, undo/redo, summary stats, JSON export, and CSV export.
+
+## Documentation Routes
+- https://ganttgl.truncgil.com/documentation/quickstart
+- https://ganttgl.truncgil.com/documentation/data-model
+- https://ganttgl.truncgil.com/documentation/webgl-renderer
+- https://ganttgl.truncgil.com/documentation/interactions
+- https://ganttgl.truncgil.com/documentation/theming-i18n
+- https://ganttgl.truncgil.com/documentation/api-reference
