@@ -1,0 +1,89 @@
+{
+  "name": "ganttgl",
+  "version": "1.0.0",
+  "description": "High-performance WebGL & Canvas Gantt Chart for React with batched GPU rendering, interactive drag/resize, workdays calendar, dual-bridge themes, and zero dependencies. MIT licensed.",
+  "license": "MIT",
+  "author": "Ümit Tunç <umit.tunc@truncgil.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/umitunc/ganttgl.git"
+  },
+  "homepage": "https://ganttgl.truncgil.com",
+  "bugs": {
+    "url": "https://github.com/umitunc/ganttgl/issues"
+  },
+  "keywords": [
+    "gantt",
+    "gantt-chart",
+    "react-gantt",
+    "webgl-gantt",
+    "canvas-gantt",
+    "timeline",
+    "project-management",
+    "scheduler",
+    "react",
+    "typescript",
+    "high-performance",
+    "zero-dependencies",
+    "ui-library",
+    "ganttgl"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "ganttgl": "bin/cli.mjs",
+    "create-ganttgl": "bin/cli.mjs"
+  },
+  "main": "./dist/lib/ganttgl.cjs",
+  "module": "./dist/lib/ganttgl.js",
+  "types": "./dist/lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/types/index.d.ts",
+      "import": "./dist/lib/ganttgl.js",
+      "require": "./dist/lib/ganttgl.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/lib",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build:demo": "tsc -b && vite build",
+    "build:lib": "tsc -p tsconfig.lib.json && vite build --config vite.lib.config.ts",
+    "build": "npm run build:demo && npm run build:lib",
+    "prepublishOnly": "npm run build:lib",
+    "cli": "node ./bin/cli.mjs",
+    "doctor": "node ./bin/cli.mjs doctor",
+    "pack:check": "npm pack --dry-run",
+    "lint": "oxlint src tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.4",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^3.1.1",
+    "jsdom": "^26.0.0",
+    "oxlint": "^0.15.14",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "~5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.1"
+  }
+}
