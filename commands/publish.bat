@@ -91,7 +91,7 @@ if errorlevel 1 (
 
 :version_ready
 for /f "delims=" %%v in ('node -p "require('./package.json').version"') do set "NEW_VER=%%v"
-node -e "const fs=require('fs'),v=require('./package.json').version;if(fs.existsSync('README.md')){let r=fs.readFileSync('README.md','utf8');r=r.replace(/GanttGL v\d+\.\d+\.\d+/g,'GanttGL v'+v).replace(/version-\d+\.\d+\.\d+-/g,'version-'+v+'-');fs.writeFileSync('README.md',r);}if(fs.existsSync('public/llms.txt')){let l=fs.readFileSync('public/llms.txt','utf8');l=l.replace(/GanttGL v\d+\.\d+\.\d+/g,'GanttGL v'+v);fs.writeFileSync('public/llms.txt',l);}"
+node -e "const fs=require('fs'),v=require('./package.json').version,d=new Date().toISOString().slice(0,10);if(fs.existsSync('README.md')){let r=fs.readFileSync('README.md','utf8');r=r.replace(/GanttGL v\d+\.\d+\.\d+/g,'GanttGL v'+v).replace(/version-\d+\.\d+\.\d+-/g,'version-'+v+'-');fs.writeFileSync('README.md',r);}for(const p of ['public/llms.txt','public/llms-full.txt']){if(fs.existsSync(p)){let l=fs.readFileSync(p,'utf8');l=l.replace(/GanttGL v\d+\.\d+\.\d+/g,'GanttGL v'+v);fs.writeFileSync(p,l);}}if(fs.existsSync('index.html')){let h=fs.readFileSync('index.html','utf8');h=h.replace(/\"softwareVersion\":\s*\"\d+\.\d+\.\d+\"/,'\"softwareVersion\": \"'+v+'\"');fs.writeFileSync('index.html',h);}if(fs.existsSync('public/sitemap.xml')){let s=fs.readFileSync('public/sitemap.xml','utf8');s=s.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g,'<lastmod>'+d+'</lastmod>');fs.writeFileSync('public/sitemap.xml',s);}"
 echo [OK] Yayinlanacak surum: v%NEW_VER%
 echo.
 

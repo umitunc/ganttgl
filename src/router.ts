@@ -1,8 +1,19 @@
+import { detectBrowserLocale } from './gantt';
+
 export type AppView = 'landing' | 'studio' | 'docs';
 
 export interface RouteState {
   view: AppView;
   docSection?: string;
+}
+
+/** Reads explicit ?lang=tr|en query parameter first (for hreflang links), else falls back to browser locale. */
+export function detectInitialLang(): 'tr' | 'en' {
+  if (typeof window !== 'undefined') {
+    const param = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+    if (param === 'tr' || param === 'en') return param;
+  }
+  return detectBrowserLocale();
 }
 
 export function parseLocationPath(pathname: string): RouteState {
@@ -98,10 +109,10 @@ export function syncSeoMeta(route: RouteState, lang: 'tr' | 'en'): void {
     : 'Zero-dependency, MIT-licensed WebGL & Canvas Gantt Chart for React. Single-draw-call GPU rendering, drag/resize, dependencies & EN/TR i18n.';
 
   if (route.view === 'studio') {
-    title = isTR ? 'Canlı Demo Stüdyosu | GanttGL' : 'Live Demo Studio | GanttGL';
+    title = isTR ? 'Canlı Stüdyo | GanttGL' : 'Live Studio | GanttGL';
     desc = isTR
-      ? 'GanttGL canlı stüdyosu: Mimari renovasyon, SaaS yol haritası ve 500 görevlik WebGL stres testi.'
-      : 'Interactive GanttGL studio featuring Architectural Renovation, SaaS Roadmap, and 500-Task WebGL Stress Test.';
+      ? 'GanttGL canlı stüdyosu: Mimari proje, SaaS yol haritası ve 500 görevlik WebGL stres testi.'
+      : 'Interactive GanttGL studio featuring Architecture, SaaS Roadmap, and 500-Task WebGL Stress Test.';
   } else if (route.view === 'docs') {
     const meta = route.docSection ? DOC_META[route.docSection] : undefined;
     if (meta) {
@@ -121,6 +132,8 @@ export function syncSeoMeta(route: RouteState, lang: 'tr' | 'en'): void {
   setMeta('#og-title', 'content', title);
   setMeta('#og-description', 'content', desc);
   setMeta('#og-url', 'content', fullUrl);
+  setMeta('meta[property="og:locale"]', 'content', isTR ? 'tr_TR' : 'en_US');
+  setMeta('meta[property="og:locale:alternate"]', 'content', isTR ? 'en_US' : 'tr_TR');
   setMeta('#twitter-title', 'content', title);
   setMeta('#twitter-description', 'content', desc);
   setMeta('#canonical-link', 'href', canonicalBase);

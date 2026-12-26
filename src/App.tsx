@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { detectBrowserLocale } from './gantt';
 import { DocsPortal } from './DocsPortal';
 import { LandingPage } from './LandingPage';
 import { StudioPage } from './studio/StudioPage';
-import { buildRoutePath, parseLocationPath, syncSeoMeta, type AppView, type RouteState } from './router';
+import { buildRoutePath, detectInitialLang, parseLocationPath, syncSeoMeta, type AppView, type RouteState } from './router';
 
 export function App() {
   const [route, setRoute] = useState<RouteState>(() =>
     typeof window !== 'undefined' ? parseLocationPath(window.location.pathname) : { view: 'landing' }
   );
   const [isDark, setIsDark] = useState(true);
-  const [lang, setLang] = useState<'tr' | 'en'>(() => detectBrowserLocale());
+  const [lang, setLang] = useState<'tr' | 'en'>(() => detectInitialLang());
 
   const navigate = useCallback((view: AppView, docSection?: string) => {
     const nextPath = buildRoutePath(view, docSection);
