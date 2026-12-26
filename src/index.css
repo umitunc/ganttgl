@@ -27,3 +27,63 @@ a {
 button {
   font-family: inherit;
 }
+
+@keyframes ganttGridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 44px 44px;
+  }
+}
+
+@keyframes ganttBarFloat {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(18px);
+    opacity: 1;
+  }
+}
+
+.gantt-hero-grid {
+  animation: ganttGridDrift 18s linear infinite;
+}
+
+.gantt-hero-bar-1 {
+  animation: ganttBarFloat 11s ease-in-out infinite;
+}
+
+.gantt-hero-bar-2 {
+  animation: ganttBarFloat 14s ease-in-out infinite reverse;
+}
+
+.gantt-hero-bar-3 {
+  animation: ganttBarFloat 16s ease-in-out 1.5s infinite;
+}
+
+.gantt-hero-gradient-dark {
+  background: linear-gradient(135deg, #38BDF8 0%, #2DD4BF 52%, #A78BFA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gantt-hero-gradient-light {
+  background: linear-gradient(135deg, #2563EB 0%, #0D9488 52%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gantt-hero-grid,
+  .gantt-hero-bar-1,
+  .gantt-hero-bar-2,
+  .gantt-hero-bar-3 {
+    animation: none;
+  }
+}

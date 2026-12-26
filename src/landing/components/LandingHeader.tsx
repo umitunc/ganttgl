@@ -31,7 +31,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
   };
 
   return (
-    <header style={{ maxWidth: '1200px', margin: '0 auto', padding: '18px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+    <header style={{ position: 'relative', zIndex: 20, maxWidth: '1200px', margin: '0 auto', padding: '18px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <GanttGLLogo size={32} />
         <span style={{ fontSize: '18px', fontWeight: 800, letterSpacing: '-0.02em', color: colors.text }}>GanttGL</span>
