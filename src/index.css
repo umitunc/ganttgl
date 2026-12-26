@@ -32,17 +32,20 @@ button {
   0% {
     background-position: 0 0;
   }
+
   100% {
     background-position: 44px 44px;
   }
 }
 
 @keyframes ganttBarFloat {
+
   0%,
   100% {
     transform: translateX(0);
     opacity: 0.72;
   }
+
   50% {
     transform: translateX(18px);
     opacity: 1;
@@ -80,6 +83,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .gantt-hero-grid,
   .gantt-hero-bar-1,
   .gantt-hero-bar-2,
