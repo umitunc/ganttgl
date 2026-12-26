@@ -80,4 +80,17 @@ describe('<GanttGL />', () => {
     expect(ref.current?.exportJSON()).toContain('Concept Design');
     expect(ref.current?.exportCSV()).toContain('Living Room');
   });
+
+  it('uses a single unified scroll container with no nested overflow scrollbars', () => {
+    const { container } = render(<GanttGL defaultGroups={initialGroups} height={320} locale="en" />);
+    const scroller = screen.getByTestId('gantt-scroll-container');
+    expect(scroller).toHaveStyle({ overflowY: 'auto', overflowX: 'auto' });
+
+    const nestedOverflow = Array.from(scroller.querySelectorAll('div')).filter((el) => {
+      const style = window.getComputedStyle(el);
+      return style.overflowX === 'auto' || style.overflowY === 'auto' || style.overflow === 'auto';
+    });
+    expect(nestedOverflow).toHaveLength(0);
+    expect(container.querySelector('canvas')).toBeInTheDocument();
+  });
 });

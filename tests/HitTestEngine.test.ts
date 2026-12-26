@@ -57,10 +57,15 @@ describe('HitTestEngine', () => {
     expect(shrunkLeft[0].items[0].durationDays).toBe(1);
   });
 
-  it('computes viewport-clamped anchor rects', () => {
+  it('computes viewport-clamped anchor rects and accounts for scrollY', () => {
     const anchor = makeGanttBarAnchorRect(rect, rows[1], rows, dayWidth, rowHeight, 0);
     expect(anchor.top).toBe(50 + rowHeight);
     expect(anchor.bottom).toBe(50 + rowHeight * 2);
     expect(anchor.left).toBe(100 + 2 * dayWidth);
+
+    const hitScrolled = hitTestGanttBar(100 + 4 * 28, 50 + 12, rect, 0, dayWidth, rowHeight, rows, rowHeight);
+    expect(hitScrolled.row?.taskId).toBe('t1');
+    const anchorScrolled = makeGanttBarAnchorRect(rect, rows[1], rows, dayWidth, rowHeight, 0, rowHeight);
+    expect(anchorScrolled.top).toBe(50);
   });
 });

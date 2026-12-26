@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { buildGanttRows } from '../src/gantt/core/ScheduleEngine';
 import { buildGanttQuads } from '../src/gantt/renderer/quadBuilder';
 import { WebGLGanttRenderer } from '../src/gantt/renderer/WebGLGanttRenderer';
 import { resolveGanttTheme } from '../src/gantt/theme/ThemeEngine';
+import { vi } from 'vitest';
 
 const sampleGroups = [
   {
@@ -87,5 +88,32 @@ describe('WebGLGanttRenderer & buildGanttQuads', () => {
     expect(count).toBeGreaterThan(0);
     expect(fillRect).toHaveBeenCalled();
     renderer.dispose();
+  });
+
+  it('culls off-screen rows vertically and offsets visible y coordinates by scrollY', () => {
+    const theme = resolveGanttTheme('apple-dark');
+    const manyGroups = [
+      {
+        id: 'big',
+        name: 'Big Group',
+        items: Array.from({ length: 100 }, (_, i) => ({
+          id: `t-${i}`,
+          title: `Task ${i}`,
+          startDayOffset: i % 10,
+          durationDays: 3,
+        })),
+      },
+    ];
+    const { rows, totalDays } = buildGanttRows(manyGroups, new Set(), theme);
+    const fullQuads = buildGanttQuads({
+      rows, totalDays, dayWidth: 28, rowHeight: 38, scrollX: 0, viewportWidth: 600,
+      hoveredRowId: null, activeRowId: null, theme,
+    });
+    const culledQuads = buildGanttQuads({
+      rows, totalDays, dayWidth: 28, rowHeight: 38, scrollX: 0, scrollY: 380,
+      viewportWidth: 600, viewportHeight: 380, hoveredRowId: null, activeRowId: null, theme,
+    });
+    expect(culledQuads.length).toBeLessThan(fullQuads.length / 3);
+    expect(culledQuads.every((q) => q.y >= -38 && q.y <= 418)).toBe(true);
   });
 });
