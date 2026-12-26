@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { GanttApi, GanttGroup, GanttPopoverState, GanttProps, GanttRow } from '../types/gantt';
 import { addScheduleDays, diffScheduleDays } from '../core/CalendarEngine';
 import { exportGanttToCSV, exportGanttToJSON } from '../core/ExportEngine';
@@ -14,10 +14,11 @@ import { GanttLeftTree } from './GanttLeftTree';
 import { GanttTimelineViewport } from './GanttTimelineViewport';
 import { GanttToolbar } from './GanttToolbar';
 
+const RULER_HEIGHT = 38;
+
 /**
  * High-performance WebGL & Canvas Gantt Chart component for React.
- * Supports controlled & uncontrolled modes, batched GPU rendering,
- * drag/resize, tree reordering, workday calendars, dual-bridge themes, and i18n.
+ * Uses a single unified scroll container with 2D viewport-virtualized GPU rendering.
  */
 export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, ref) {
   const {
@@ -40,7 +41,8 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
   const [internalDayWidth, setInternalDayWidth] = useState<number>(defaultDayWidth);
   const dayWidth = controlledDayWidth ?? internalDayWidth;
 
-  const [scrollX, setScrollX] = useState(0);
+  const [scrollPos, setScrollPos] = useState({ x: 0, y: 0 });
+  const [containerSize, setContainerSize] = useState({ w: 960, h: 480 });
   const [collapsed, setCollapsed] = useState<Set<string>>(
     () => new Set(groups.filter((g) => g.collapsed).map((g) => g.id))
   );
@@ -52,6 +54,17 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const scrollWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = scrollWrapRef.current;
+    if (!el) return;
+    const sync = () => setContainerSize({ w: el.clientWidth || 960, h: el.clientHeight || 480 });
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const theme = useMemo(() => resolveGanttTheme(themeInput), [themeInput]);
   const locale = useMemo(() => resolveGanttLocale(localeInput), [localeInput]);
@@ -72,27 +85,26 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
     [groups, collapsed, theme, locale.dayUnit]
   );
 
+  const totalRowsHeight = Math.max(rowHeight, rows.length * rowHeight);
+  const treeWidth = containerSize.w < 640 ? 152 : 228;
+  const timelineViewportW = Math.max(1, containerSize.w - treeWidth);
+  const timelineViewportH = height !== undefined ? Math.max(rowHeight, containerSize.h - RULER_HEIGHT) : totalRowsHeight;
+
   const estimatedEndDate = useMemo(
     () => addScheduleDays(baseStartDate, scheduleSpanDays, calendarOptions),
     [baseStartDate, scheduleSpanDays, calendarOptions]
   );
 
-  const emitGroups = useCallback(
-    (next: GanttGroup[]) => {
-      if (!isControlledGroups) setInternalGroups(next);
-      onChange?.(next);
-    },
-    [isControlledGroups, onChange]
-  );
+  const emitGroups = useCallback((next: GanttGroup[]) => {
+    if (!isControlledGroups) setInternalGroups(next);
+    onChange?.(next);
+  }, [isControlledGroups, onChange]);
 
-  const updateDayWidth = useCallback(
-    (nextWidth: number) => {
-      const clamped = clampDayWidth(nextWidth);
-      if (controlledDayWidth === undefined) setInternalDayWidth(clamped);
-      onZoomChange?.(clamped);
-    },
-    [controlledDayWidth, onZoomChange]
-  );
+  const updateDayWidth = useCallback((nextWidth: number) => {
+    const clamped = clampDayWidth(nextWidth);
+    if (controlledDayWidth === undefined) setInternalDayWidth(clamped);
+    onZoomChange?.(clamped);
+  }, [controlledDayWidth, onZoomChange]);
 
   const pushHistory = useCallback((snapshot: GanttGroup[]) => {
     setHistory((prev) => pushHistorySnapshot(prev, snapshot));
@@ -116,26 +128,20 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
     onRedo?.(res.value);
   }, [editable, history, groups, emitGroups, onRedo]);
 
-  const handleLayout = useCallback(
-    (mode: 'parallel' | 'sequential') => {
-      pushHistory(groups);
-      const next = mode === 'parallel' ? layoutGroupsParallel(groups) : layoutGroupsSequential(groups);
-      emitGroups(next);
-      onLayoutChange?.(mode, next);
-    },
-    [groups, pushHistory, emitGroups, onLayoutChange]
-  );
+  const handleLayout = useCallback((mode: 'parallel' | 'sequential') => {
+    pushHistory(groups);
+    const next = mode === 'parallel' ? layoutGroupsParallel(groups) : layoutGroupsSequential(groups);
+    emitGroups(next);
+    onLayoutChange?.(mode, next);
+  }, [groups, pushHistory, emitGroups, onLayoutChange]);
 
-  const togglePinnedDay = useCallback(
-    (day: number) => {
-      setPinnedDay((prev) => {
-        const next = prev === day ? null : day;
-        onDayPin?.(next);
-        return next;
-      });
-    },
-    [onDayPin]
-  );
+  const togglePinnedDay = useCallback((day: number) => {
+    setPinnedDay((prev) => {
+      const next = prev === day ? null : day;
+      onDayPin?.(next);
+      return next;
+    });
+  }, [onDayPin]);
 
   const toggleGroup = useCallback((groupId: string) => {
     setCollapsed((prev) => {
@@ -173,8 +179,10 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
   }), [dayWidth, groups, taskCount, scheduleSpanDays, baseStartDate, estimatedEndDate, averageProgress, calendarOptions, todayDayIndex, updateDayWidth, handleLayout, handleUndo, handleRedo]);
 
   const canvasCtrl = useGanttCanvasController({
-    groups, rows, totalDays, dayWidth, rowHeight, scrollX, editable, hoveredRow,
-    theme, showProgress, showDependencies, todayDayIndex,
+    groups, rows, totalDays, dayWidth, rowHeight,
+    scrollX: scrollPos.x, scrollY: height !== undefined ? scrollPos.y : 0,
+    viewportWidth: timelineViewportW, viewportHeight: Math.min(totalRowsHeight, timelineViewportH),
+    editable, hoveredRow, theme, showProgress, showDependencies, todayDayIndex,
     onChangeGroups: emitGroups, onHoverRow: setHoveredRow, onTogglePinnedDay: togglePinnedDay,
     onOpenPopover: setPopoverState, onPushHistory: pushHistory,
     onTaskClick, onTaskDoubleClick, onTaskMove, onTaskResize, onGroupShift, onRendererReady,
@@ -183,6 +191,7 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
   const targetGroup = popoverState ? groups.find((g) => g.id === popoverState.groupId) : undefined;
   const targetTask = popoverState && targetGroup ? targetGroup.items[popoverState.taskIdx] ?? null : null;
   const targetStart = targetTask ? targetTask.startDayOffset ?? popoverState?.fallbackStartDay ?? 0 : 0;
+  const resolvedHeight = height !== undefined ? (typeof height === 'number' ? `${height}px` : height) : undefined;
 
   return (
     <div ref={rootRef} className={className} style={{ display: 'grid', gap: '10px', fontFamily: theme.fontFamily, color: theme.text }}>
@@ -198,50 +207,53 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
       )}
 
       <div
+        ref={scrollWrapRef}
+        data-testid="gantt-scroll-container"
+        onScroll={(e) => setScrollPos({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })}
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'clamp(148px, 30%, 260px) minmax(0, 1fr)',
           border: `1px solid ${theme.border}`,
           borderRadius: '10px',
-          overflow: 'auto',
-          maxHeight: height !== undefined ? (typeof height === 'number' ? `${height}px` : height) : undefined,
+          overflowX: 'auto',
+          overflowY: resolvedHeight ? 'auto' : 'hidden',
+          height: resolvedHeight,
+          maxHeight: resolvedHeight,
           background: theme.bg,
+          position: 'relative',
         }}
       >
-        <GanttLeftTree
-          rows={rows} groups={groups} rowHeight={rowHeight} collapsed={collapsed} hoveredRow={hoveredRow}
-          editable={editable} headerTitle={groupColumnTitle ?? locale.groupColumnTitle} theme={theme} locale={locale}
-          onToggleGroup={toggleGroup} onHoverRow={setHoveredRow}
-          onInspectTask={(groupId, taskIdx, fallbackStartDay, rect) => {
-            const grp = groups.find((g) => g.id === groupId);
-            const tsk = grp?.items[taskIdx];
-            if (grp && tsk) onTaskClick?.(tsk, grp);
-            setPopoverState({ mode: 'info', groupId, taskIdx, fallbackStartDay, anchorRect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left } });
-          }}
-          onEditTask={(groupId, taskIdx, fallbackStartDay, rect) => {
-            const grp = groups.find((g) => g.id === groupId);
-            const tsk = grp?.items[taskIdx];
-            if (grp && tsk) onTaskDoubleClick?.(tsk, grp);
-            setPopoverState({ mode: 'edit', groupId, taskIdx, fallbackStartDay, anchorRect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left } });
-          }}
-          onReorderGroups={(next) => {
-            pushHistory(groups);
-            emitGroups(next);
-            onReorder?.(next);
-          }}
-        />
+        <div style={{ display: 'flex', alignItems: 'flex-start', width: `${treeWidth + totalDays * dayWidth}px`, minWidth: '100%' }}>
+          <GanttLeftTree
+            rows={rows} groups={groups} width={treeWidth} rowHeight={rowHeight} collapsed={collapsed} hoveredRow={hoveredRow}
+            editable={editable} headerTitle={groupColumnTitle ?? locale.groupColumnTitle} theme={theme} locale={locale}
+            onToggleGroup={toggleGroup} onHoverRow={setHoveredRow}
+            onInspectTask={(groupId, taskIdx, fallbackStartDay, rect) => {
+              const grp = groups.find((g) => g.id === groupId);
+              const tsk = grp?.items[taskIdx];
+              if (grp && tsk) onTaskClick?.(tsk, grp);
+              setPopoverState({ mode: 'info', groupId, taskIdx, fallbackStartDay, anchorRect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left } });
+            }}
+            onEditTask={(groupId, taskIdx, fallbackStartDay, rect) => {
+              const grp = groups.find((g) => g.id === groupId);
+              const tsk = grp?.items[taskIdx];
+              if (grp && tsk) onTaskDoubleClick?.(tsk, grp);
+              setPopoverState({ mode: 'edit', groupId, taskIdx, fallbackStartDay, anchorRect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left } });
+            }}
+            onReorderGroups={(next) => { pushHistory(groups); emitGroups(next); onReorder?.(next); }}
+          />
 
-        <GanttTimelineViewport
-          scrollWrapRef={scrollWrapRef} canvasRef={canvasCtrl.canvasRef}
-          totalDays={totalDays} dayWidth={dayWidth} rowHeight={rowHeight} rowCount={rows.length}
-          baseStartDate={baseStartDate} calendarOptions={calendarOptions}
-          hoveredDay={hoveredDay} pinnedDay={pinnedDay} todayDayIndex={todayDayIndex}
-          isDragging={canvasCtrl.isDragging} cursorStyle={canvasCtrl.cursorStyle} theme={theme} locale={locale}
-          onScrollX={setScrollX} onHoverDay={setHoveredDay} onTogglePinnedDay={togglePinnedDay}
-          onPointerDown={canvasCtrl.handlePointerDown} onPointerMove={canvasCtrl.handlePointerMove}
-          onPointerUp={canvasCtrl.handlePointerUp} onDoubleClick={canvasCtrl.handleDoubleClick}
-          onPointerLeave={canvasCtrl.handlePointerLeave}
-        />
+          <GanttTimelineViewport
+            scrollWrapRef={scrollWrapRef} canvasRef={canvasCtrl.canvasRef}
+            treeWidth={treeWidth} viewportWidth={timelineViewportW} viewportHeight={timelineViewportH}
+            totalDays={totalDays} dayWidth={dayWidth} rowHeight={rowHeight} rowCount={rows.length}
+            baseStartDate={baseStartDate} calendarOptions={calendarOptions}
+            hoveredDay={hoveredDay} pinnedDay={pinnedDay} todayDayIndex={todayDayIndex}
+            isDragging={canvasCtrl.isDragging} cursorStyle={canvasCtrl.cursorStyle} theme={theme} locale={locale}
+            onHoverDay={setHoveredDay} onTogglePinnedDay={togglePinnedDay}
+            onPointerDown={canvasCtrl.handlePointerDown} onPointerMove={canvasCtrl.handlePointerMove}
+            onPointerUp={canvasCtrl.handlePointerUp} onDoubleClick={canvasCtrl.handleDoubleClick}
+            onPointerLeave={canvasCtrl.handlePointerLeave}
+          />
+        </div>
       </div>
 
       {showHintBar && (

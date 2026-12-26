@@ -18,6 +18,9 @@ interface UseGanttCanvasControllerParams {
   dayWidth: number;
   rowHeight: number;
   scrollX: number;
+  scrollY: number;
+  viewportWidth: number;
+  viewportHeight: number;
   editable: boolean;
   hoveredRow: GanttRow | null;
   theme: GanttThemeTokens;
@@ -37,11 +40,11 @@ interface UseGanttCanvasControllerParams {
   onRendererReady?: (info: { isWebGL: boolean }) => void;
 }
 
-/** Manages WebGL Gantt renderer lifecycle, ResizeObserver, and bar drag/resize interactions. */
+/** Manages WebGL Gantt renderer lifecycle, ResizeObserver, and 2D-virtualized bar interactions. */
 export function useGanttCanvasController(params: UseGanttCanvasControllerParams) {
   const {
-    groups, rows, totalDays, dayWidth, rowHeight, scrollX, editable, hoveredRow,
-    theme, showProgress, showDependencies, todayDayIndex,
+    groups, rows, totalDays, dayWidth, rowHeight, scrollX, scrollY, viewportWidth, viewportHeight,
+    editable, hoveredRow, theme, showProgress, showDependencies, todayDayIndex,
     onChangeGroups, onHoverRow, onTogglePinnedDay, onOpenPopover, onPushHistory,
     onTaskClick, onTaskDoubleClick, onTaskMove, onTaskResize, onGroupShift, onRendererReady,
   } = params;
@@ -82,6 +85,9 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
         dayWidth,
         rowHeight,
         scrollX,
+        scrollY,
+        viewportWidth,
+        viewportHeight,
         hoveredRowId: hoveredRow?.rowId ?? null,
         activeRowId: drag?.row.rowId ?? null,
         theme,
@@ -91,11 +97,11 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
       });
     });
     return () => cancelAnimationFrame(raf);
-  }, [rows, totalDays, dayWidth, rowHeight, scrollX, hoveredRow, drag, theme, showProgress, showDependencies, todayDayIndex, resizeTick]);
+  }, [rows, totalDays, dayWidth, rowHeight, scrollX, scrollY, viewportWidth, viewportHeight, hoveredRow, drag, theme, showProgress, showDependencies, todayDayIndex, resizeTick]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const { row, edge } = hitTestGanttBar(e.clientX, e.clientY, rect, scrollX, dayWidth, rowHeight, rows);
+    const { row, edge } = hitTestGanttBar(e.clientX, e.clientY, rect, scrollX, dayWidth, rowHeight, rows, scrollY);
 
     if (!editable || !row || !edge) {
       if (row && edge && row.kind === 'task' && row.taskIdx !== undefined) {
@@ -107,7 +113,7 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
           groupId: row.groupId,
           taskIdx: row.taskIdx,
           fallbackStartDay: row.startDay,
-          anchorRect: makeGanttBarAnchorRect(rect, row, rows, dayWidth, rowHeight, scrollX),
+          anchorRect: makeGanttBarAnchorRect(rect, row, rows, dayWidth, rowHeight, scrollX, scrollY),
         });
         return;
       }
@@ -134,7 +140,7 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const { row, edge } = hitTestGanttBar(e.clientX, e.clientY, rect, scrollX, dayWidth, rowHeight, rows);
+    const { row, edge } = hitTestGanttBar(e.clientX, e.clientY, rect, scrollX, dayWidth, rowHeight, rows, scrollY);
     onHoverRow(row);
     if (!editable || !edge) setCursorStyle('default');
     else if (edge === 'resize-left' || edge === 'resize-right') setCursorStyle('ew-resize');
@@ -168,7 +174,7 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
         groupId: drag.row.groupId,
         taskIdx: drag.row.taskIdx,
         fallbackStartDay: drag.row.startDay,
-        anchorRect: makeGanttBarAnchorRect(rect, drag.row, rows, dayWidth, rowHeight, scrollX),
+        anchorRect: makeGanttBarAnchorRect(rect, drag.row, rows, dayWidth, rowHeight, scrollX, scrollY),
       });
     }
     setDrag(null);
@@ -177,7 +183,7 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
   const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!editable) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const { row, edge } = hitTestGanttBar(e.clientX, e.clientY, rect, scrollX, dayWidth, rowHeight, rows);
+    const { row, edge } = hitTestGanttBar(e.clientX, e.clientY, rect, scrollX, dayWidth, rowHeight, rows, scrollY);
     if (!row || !edge || row.kind !== 'task' || row.taskIdx === undefined) return;
     const grp = groups.find((g) => g.id === row.groupId);
     const tsk = grp?.items[row.taskIdx];
@@ -187,7 +193,7 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
       groupId: row.groupId,
       taskIdx: row.taskIdx,
       fallbackStartDay: row.startDay,
-      anchorRect: makeGanttBarAnchorRect(rect, row, rows, dayWidth, rowHeight, scrollX),
+      anchorRect: makeGanttBarAnchorRect(rect, row, rows, dayWidth, rowHeight, scrollX, scrollY),
     });
   };
 

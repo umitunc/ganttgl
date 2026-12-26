@@ -23,10 +23,11 @@ export function hitTestGanttBar(
   scrollX: number,
   dayWidth: number,
   rowHeight: number,
-  rows: GanttRow[]
+  rows: GanttRow[],
+  scrollY = 0
 ): { row: GanttRow | null; edge: GanttDragMode | null } {
   const x = clientX - rect.left + scrollX;
-  const y = clientY - rect.top;
+  const y = clientY - rect.top + scrollY;
   const rowIdx = Math.floor(y / rowHeight);
   const row = rows[rowIdx] ?? null;
   if (!row) return { row: null, edge: null };
@@ -57,12 +58,13 @@ export function makeGanttBarAnchorRect(
   rows: GanttRow[],
   dayWidth: number,
   rowHeight: number,
-  scrollX: number
+  scrollX: number,
+  scrollY = 0
 ): PopoverAnchorRect {
   const rowIdx = rows.findIndex((r) => r.rowId === row.rowId);
   const barLeftScreen = rect.left + row.startDay * dayWidth - scrollX;
   const barRightScreen = barLeftScreen + Math.max(10, row.durationDays * dayWidth);
-  const topScreen = rect.top + Math.max(0, rowIdx) * rowHeight;
+  const topScreen = rect.top + Math.max(0, rowIdx) * rowHeight - scrollY;
   return {
     top: topScreen,
     bottom: topScreen + rowHeight,

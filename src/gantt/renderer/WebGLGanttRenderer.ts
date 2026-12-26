@@ -99,7 +99,10 @@ export class WebGLGanttRenderer {
   render(state: Omit<GanttRenderState, 'viewportWidth'> & { viewportWidth?: number }): number {
     const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
     const width = Math.max(1, state.viewportWidth ?? (this.canvas.clientWidth || 1));
-    const height = Math.max(1, state.rows.length * state.rowHeight);
+    const height = Math.max(
+      1,
+      state.viewportHeight ?? (this.canvas.clientHeight || state.rows.length * state.rowHeight)
+    );
 
     const targetW = Math.round(width * dpr);
     const targetH = Math.round(height * dpr);
@@ -108,7 +111,7 @@ export class WebGLGanttRenderer {
       this.canvas.height = targetH;
     }
 
-    const quads = buildGanttQuads({ ...state, viewportWidth: width });
+    const quads = buildGanttQuads({ ...state, viewportWidth: width, viewportHeight: height });
 
     if (this.gl && this.program) {
       this.renderWebGL(this.gl, quads, width, height, dpr, state.theme.canvasClear);

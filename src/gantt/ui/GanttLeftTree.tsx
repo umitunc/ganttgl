@@ -7,6 +7,7 @@ import { ChevronIcon, FolderIcon, GripIcon } from './GanttIcons';
 interface GanttLeftTreeProps {
   rows: GanttRow[];
   groups: GanttGroup[];
+  width: number;
   rowHeight: number;
   collapsed: Set<string>;
   hoveredRow: GanttRow | null;
@@ -23,20 +24,31 @@ interface GanttLeftTreeProps {
 
 /** Sticky collapsible hierarchy tree supporting drag-and-drop group and task reordering. */
 export function GanttLeftTree({
-  rows, groups, rowHeight, collapsed, hoveredRow, editable, headerTitle, theme, locale,
+  rows, groups, width, rowHeight, collapsed, hoveredRow, editable, headerTitle, theme, locale,
   onToggleGroup, onHoverRow, onInspectTask, onEditTask, onReorderGroups,
 }: GanttLeftTreeProps) {
   const [dragSource, setDragSource] = useState<GanttTreeDragSource | null>(null);
   const [dropTargetRowId, setDropTargetRowId] = useState<string | null>(null);
 
   return (
-    <div style={{ borderRight: `1px solid ${theme.border}`, background: theme.bg, minWidth: 0 }}>
+    <div
+      style={{
+        position: 'sticky',
+        left: 0,
+        zIndex: 25,
+        width: `${width}px`,
+        flexShrink: 0,
+        borderRight: `1px solid ${theme.border}`,
+        background: theme.bg,
+        boxSizing: 'border-box',
+      }}
+    >
       <div
         style={{
           height: '38px',
           position: 'sticky',
           top: 0,
-          zIndex: 15,
+          zIndex: 30,
           display: 'flex',
           alignItems: 'center',
           padding: '0 12px',
