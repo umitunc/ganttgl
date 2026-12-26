@@ -1,0 +1,121 @@
+# GanttGL v1.0.4 — Full Technical Reference for LLMs & AI Agents
+
+> Zero-dependency, MIT-licensed WebGL & HTML5 Canvas Gantt Chart library for React 18/19 by Trunçgil Teknoloji.
+> Website: https://ganttgl.truncgil.com | Demo: https://ganttgl.truncgil.com/demo | Docs: https://ganttgl.truncgil.com/documentation
+> NPM: https://www.npmjs.com/package/ganttgl | GitHub: https://github.com/umitunc/ganttgl
+
+## 1. Installation & CLI
+```bash
+npm install ganttgl
+npx ganttgl init [path]
+npx ganttgl create <project-name>
+npx ganttgl doctor
+npx ganttgl demo
+npx ganttgl --version
+```
+Peer dependencies: `react >= 18.0.0`, `react-dom >= 18.0.0`. No CSS import required.
+
+## 2. Core Data Interfaces
+```ts
+export interface GanttTask {
+  id: string;
+  title: string;
+  startDayOffset?: number; // Auto-sequenced if omitted
+  durationDays: number;    // Clamped >= 1
+  progress?: number;       // 0..100
+  color?: string;          // Hex color override
+  badge?: string;          // Short pill badge (e.g. 'EXTRA', 'VIP')
+  highlight?: boolean;     // Warm accent row highlight
+  assignee?: string;
+  description?: string;
+  tags?: string[];
+  dependencies?: string[]; // Finish-to-start predecessor task IDs
+  meta?: Record<string, unknown>;
+}
+
+export interface GanttGroup {
+  id: string;
+  name: string;
+  subtitle?: string;
+  color?: string;
+  collapsed?: boolean;
+  items: GanttTask[];
+  meta?: Record<string, unknown>;
+}
+```
+
+## 3. `<GanttGL />` Props
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `groups` | `GanttGroup[]` | `undefined` | Controlled data source |
+| `defaultGroups` | `GanttGroup[]` | `[]` | Uncontrolled initial data source |
+| `onChange` | `(next: GanttGroup[]) => void` | `undefined` | Called on any schedule mutation |
+| `startDate` | `Date` | today + `leadDays` | Base timeline start date |
+| `leadDays` | `number` | `0` | Offset days when `startDate` omitted |
+| `workdaysOnly` | `boolean` | `true` | Skip Saturday and Sunday |
+| `holidays` | `string[]` | `undefined` | ISO `'YYYY-MM-DD'` dates to skip |
+| `editable` | `boolean` | `true` | Enables drag, resize, reorder, layout, edit |
+| `theme` | `'dark' \| 'light' \| 'apple-dark' \| 'apple-light' \| Partial<GanttThemeTokens>` | `'apple-dark'` | Built-in preset or token override |
+| `locale` | `'en' \| 'tr' \| Partial<GanttLocale>` | `'en'` | Language preset or label override |
+| `dayWidth` | `number` | `undefined` | Controlled pixels per day (8–64) |
+| `defaultDayWidth` | `number` | `28` | Initial pixels per day |
+| `rowHeight` | `number` | `38` | Row height in pixels |
+| `height` | `number \| string` | `undefined` | Max viewport height (enables vertical scroll + 2D culling) |
+| `showToolbar` | `boolean` | `true` | Show top toolbar |
+| `showHintBar` | `boolean` | `true` | Show bottom hint bar |
+| `showProgress` | `boolean` | `true` | Render progress fills |
+| `showDependencies` | `boolean` | `true` | Render finish-to-start connectors |
+| `showTodayMarker` | `boolean` | `true` | Render vertical Today marker line |
+| `groupColumnTitle` | `string` | locale default | Override left tree header |
+| `className` | `string` | `undefined` | Extra CSS class on root element |
+
+## 4. Event Callbacks (13)
+- `onChange(nextGroups)`
+- `onTaskClick(task, group)`
+- `onTaskDoubleClick(task, group)`
+- `onTaskMove(task, group, startDayOffset)`
+- `onTaskResize(task, group, startDayOffset, durationDays)`
+- `onGroupShift(group, deltaDays)`
+- `onReorder(nextGroups)`
+- `onLayoutChange(mode, nextGroups)`
+- `onZoomChange(dayWidth)`
+- `onDayPin(day | null)`
+- `onUndo(groups)`
+- `onRedo(groups)`
+- `onRendererReady({ isWebGL })`
+
+## 5. Custom UI Slots
+- `renderInfoPopover(slot: GanttPopoverSlotProps) => ReactNode`
+- `renderEditPopover(slot: GanttPopoverSlotProps) => ReactNode`
+- `renderToolbarExtra() => ReactNode`
+
+## 6. Imperative `GanttApi` Ref Methods (15)
+`zoomIn()`, `zoomOut()`, `resetZoom()`, `setDayWidth(w)`, `scrollToDay(day)`, `scrollToToday()`, `expandAll()`, `collapseAll()`, `layoutParallel()`, `layoutSequential()`, `undo()`, `redo()`, `getSummary()`, `exportJSON()`, `exportCSV()`.
+
+## 7. Pure Engine Exports
+- Calendar: `addScheduleDays`, `diffScheduleDays`, `formatShortDate`, `formatFullDate`, `formatIsoDate`
+- Schedule: `ensureGanttOffsets`, `layoutGroupsSequential`, `layoutGroupsParallel`, `shiftGroupTasks`, `replaceGanttTask`, `reorderGanttTree`, `buildGanttRows`
+- Hit-testing: `hitTestGanttBar`, `getGanttDayFromOffsetX`, `makeGanttBarAnchorRect`, `applyGanttDragDelta`
+- History: `createHistoryState`, `pushHistorySnapshot`, `undoHistorySnapshot`, `redoHistorySnapshot`
+- Export: `exportGanttToJSON`, `exportGanttToCSV`
+- Theme: `resolveGanttTheme`, `GANTT_THEME_PRESETS`, `ensureGanttScrollbarStyles`, `getGanttScrollbarStyle`, `GROUP_PALETTE`, `HIGHLIGHT_PALETTE`, `hexToRgba`
+- i18n: `resolveGanttLocale`, `detectBrowserLocale`, `GANTT_LOCALES`, `EN_LOCALE`, `TR_LOCALE`
+- Renderer: `WebGLGanttRenderer`, `buildGanttQuads`
+
+## 8. 6-Stage Batched WebGL Quad Pipeline
+1. Visible row stripes, highlight tints, hover highlight, horizontal dividers
+2. Vertical day & week grid lines (culled to `[scrollX .. scrollX + viewportWidth]`)
+3. Optional Today vertical marker line
+4. Orthogonal finish-to-start dependency connectors (vertically culled)
+5. Group summary bracket bars with inline progress fills
+6. Task bars with progress overlays and hover/active resize handles
+- Single `gl.drawArrays(gl.TRIANGLES, ...)` call per frame.
+- Automatic transparent Canvas 2D fallback when WebGL is unavailable.
+- Unified single scroll container with theme-adaptive scrollbars (`scrollbarTrack`, `scrollbarThumb`, `scrollbarThumbHover`).
+
+## 9. Frequently Asked Questions (AEO)
+- **Is GanttGL free for commercial use?** Yes, 100% MIT licensed with zero per-seat fees or telemetry.
+- **Does GanttGL have runtime dependencies?** No. Only `react >= 18` and `react-dom >= 18` peer dependencies.
+- **How does GanttGL handle 500+ tasks?** Single unified scroll container with 2D viewport culling (rows + columns) and a single-draw-call WebGL canvas.
+- **What if WebGL is unavailable?** Automatic transparent fallback to Canvas 2D with identical layout and theming.
+- **Does GanttGL support dark/light themes and Turkish/English?** Yes: `apple-dark`, `apple-light`, `dark`, `light`, custom token overrides, and `en` / `tr` locales.
