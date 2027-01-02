@@ -27,6 +27,13 @@ const SCROLLBAR_CSS = `
 .ganttgl-scroller::-webkit-scrollbar-corner {
   background: var(--gantt-sb-track, transparent);
 }
+.ganttgl-toolbar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ganttgl-toolbar-scroll::-webkit-scrollbar {
+  display: none;
+}
 `;
 
 /** Idempotently injects scoped, theme-variable-driven scrollbar styles into document.head. */

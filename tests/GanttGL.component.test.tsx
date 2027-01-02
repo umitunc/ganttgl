@@ -104,4 +104,11 @@ describe('<GanttGL />', () => {
     rerender(<GanttGL defaultGroups={initialGroups} theme="apple-light" height={300} locale="en" />);
     expect(scroller.style.colorScheme).toBe('light');
   });
+
+  it('keeps toolbar strictly single-row and horizontally scrollable', () => {
+    render(<GanttGL defaultGroups={initialGroups} locale="en" />);
+    const toolbarScroll = screen.getByTestId('gantt-toolbar-scroll');
+    expect(toolbarScroll).toHaveClass('ganttgl-toolbar-scroll');
+    expect(toolbarScroll).toHaveStyle({ flexWrap: 'nowrap', overflowX: 'auto' });
+  });
 });
