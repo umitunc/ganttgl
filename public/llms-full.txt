@@ -1,4 +1,4 @@
-# GanttGL v1.2.1 — Full Technical Reference for LLMs & AI Agents
+# GanttGL v1.3.0 — Full Technical Reference for LLMs & AI Agents
 
 > Zero-dependency, MIT-licensed WebGL & HTML5 Canvas Gantt Chart library for React 18/19 by Trunçgil Teknoloji.
 > Website: https://ganttgl.truncgil.com | Demo: https://ganttgl.truncgil.com/demo | Docs: https://ganttgl.truncgil.com/documentation
