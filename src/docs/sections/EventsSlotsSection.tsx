@@ -69,6 +69,13 @@ export const eventsSlotsSection: DocSectionDef = {
           ['renderInfoPopover', '(slot: GanttPopoverSlotProps) => ReactNode', isTR ? 'Tek tık bilgi kartını değiştirir.' : 'Replaces default read-only popover.'],
           ['renderEditPopover', '(slot: GanttPopoverSlotProps) => ReactNode', isTR ? 'Çift tık düzenleyiciyi değiştirir.' : 'Replaces default inline edit popover.'],
           ['renderToolbarExtra', '() => ReactNode', isTR ? 'Toolbar sağ tarafına özel buton ekler.' : 'Injects custom controls into toolbar.'],
+          ['renderTreeHeader', '(slot: GanttTreeHeaderSlotProps) => ReactNode', isTR ? 'Sol başlık alanını özelleştirir.' : 'Customizes sticky left tree header.'],
+          ['renderGroupRow', '(slot: GanttGroupRowSlotProps) => ReactNode', isTR ? 'Grup satırı şablonunu değiştirir veya sarar.' : 'Wraps or replaces group rows.'],
+          ['renderTaskRow', '(slot: GanttTaskRowSlotProps) => ReactNode', isTR ? 'Görev satırı şablonunu değiştirir veya sarar.' : 'Wraps or replaces task rows.'],
+          ['renderTaskBar', '(slot: GanttTaskBarSlotProps) => ReactNode', isTR ? 'Görev çubuğu üzerine özel şablon çizer.' : 'Custom task bar overlay template.'],
+          ['renderGroupBar', '(slot: GanttGroupBarSlotProps) => ReactNode', isTR ? 'Grup özet çubuğu şablonunu özelleştirir.' : 'Custom group summary bar template.'],
+          ['renderTimelineRow', '(slot: GanttTimelineRowSlotProps) => ReactNode', isTR ? 'Tarih şeridine kilometre taşı / SLA ekler.' : 'Custom lane overlay (milestones, SLAs).'],
+          ['renderRulerTick', '(slot: GanttRulerTickSlotProps) => ReactNode', isTR ? 'Üst tarih cetveli etiketlerini özelleştirir.' : 'Custom date ruler tick label template.'],
         ]}
       />
 

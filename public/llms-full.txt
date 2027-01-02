@@ -60,6 +60,9 @@ export interface GanttGroup {
 | `dayWidth` | `number` | `undefined` | Controlled pixels per day (8–64) |
 | `defaultDayWidth` | `number` | `28` | Initial pixels per day |
 | `rowHeight` | `number` | `38` | Row height in pixels |
+| `treeWidth` | `number` | auto | Override left tree column width in px |
+| `gridOptions` | `GanttGridOptions` | `undefined` | Configure grid lines, dividers, week interval, line widths, bar sizing, and `hideWebGLBars` |
+| `getRowStyle` | `(row, ctx) => GanttRowVisualStyle \| undefined` | `undefined` | Per-row CSS & WebGL lane/bar style override hook |
 | `height` | `number \| string` | `undefined` | Max viewport height (enables vertical scroll + 2D culling) |
 | `showToolbar` | `boolean` | `true` | Show top toolbar |
 | `showHintBar` | `boolean` | `true` | Show bottom hint bar |
@@ -84,10 +87,17 @@ export interface GanttGroup {
 - `onRedo(groups)`
 - `onRendererReady({ isWebGL })`
 
-## 5. Custom UI Slots
+## 5. Custom UI Slots & Templates
 - `renderInfoPopover(slot: GanttPopoverSlotProps) => ReactNode`
 - `renderEditPopover(slot: GanttPopoverSlotProps) => ReactNode`
 - `renderToolbarExtra() => ReactNode`
+- `renderTreeHeader(slot: GanttTreeHeaderSlotProps) => ReactNode`
+- `renderGroupRow(slot: GanttGroupRowSlotProps) => ReactNode`
+- `renderTaskRow(slot: GanttTaskRowSlotProps) => ReactNode`
+- `renderTaskBar(slot: GanttTaskBarSlotProps) => ReactNode`
+- `renderGroupBar(slot: GanttGroupBarSlotProps) => ReactNode`
+- `renderTimelineRow(slot: GanttTimelineRowSlotProps) => ReactNode`
+- `renderRulerTick(slot: GanttRulerTickSlotProps) => ReactNode`
 
 ## 6. Imperative `GanttApi` Ref Methods (15)
 `zoomIn()`, `zoomOut()`, `resetZoom()`, `setDayWidth(w)`, `scrollToDay(day)`, `scrollToToday()`, `expandAll()`, `collapseAll()`, `layoutParallel()`, `layoutSequential()`, `undo()`, `redo()`, `getSummary()`, `exportJSON()`, `exportCSV()`.

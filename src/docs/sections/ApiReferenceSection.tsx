@@ -36,6 +36,9 @@ export const apiReferenceSection: DocSectionDef = {
           ['dayWidth', 'number', '—', isTR ? 'Controlled gün genişliği.' : 'Controlled px per day (8–64).'],
           ['defaultDayWidth', 'number', '28', isTR ? 'Varsayılan gün genişliği.' : 'Initial uncontrolled px per day.'],
           ['rowHeight', 'number', '38', isTR ? 'Satır yüksekliği (px).' : 'Row height in pixels.'],
+          ['treeWidth', 'number', 'auto', isTR ? 'Sol ağaç kolon genişliği (px).' : 'Overrides left tree width in px.'],
+          ['gridOptions', 'GanttGridOptions', '—', isTR ? 'Çizgi, hafta aralığı ve çubuk ayarları.' : 'Grid lines, week interval & bar sizing.'],
+          ['getRowStyle', '(row, ctx) => Style', '—', isTR ? 'Satır bazlı WebGL/CSS stil kancası.' : 'Per-row WebGL & CSS style hook.'],
           ['height', 'number | string', '—', isTR ? 'Maksimum viewport yüksekliği.' : 'Max height for vertical scroll.'],
           ['showToolbar', 'boolean', 'true', isTR ? 'Araç çubuğu görünürlüğü.' : 'Shows top toolbar.'],
           ['showHintBar', 'boolean', 'true', isTR ? 'Alt ipucu satırı.' : 'Shows bottom usage hint.'],
@@ -44,6 +47,13 @@ export const apiReferenceSection: DocSectionDef = {
           ['showTodayMarker', 'boolean', 'true', isTR ? 'Bugün çizgisi.' : 'Shows vertical Today marker.'],
           ['groupColumnTitle', 'string', 'locale', isTR ? 'Sol kolon başlığı.' : 'Overrides left tree header.'],
           ['className', 'string', '—', isTR ? 'Kök div CSS sınıfı.' : 'Custom class on root wrapper.'],
+          ['renderTreeHeader', '(props) => ReactNode', '—', isTR ? 'Özel sol başlık şablonu.' : 'Custom left tree header template.'],
+          ['renderGroupRow', '(props) => ReactNode', '—', isTR ? 'Özel grup satırı şablonu.' : 'Custom group row template.'],
+          ['renderTaskRow', '(props) => ReactNode', '—', isTR ? 'Özel görev satırı şablonu.' : 'Custom task row template.'],
+          ['renderTaskBar', '(props) => ReactNode', '—', isTR ? 'Özel görev çubuğu şablonu.' : 'Custom task bar overlay template.'],
+          ['renderGroupBar', '(props) => ReactNode', '—', isTR ? 'Özel grup çubuğu şablonu.' : 'Custom group bar overlay template.'],
+          ['renderTimelineRow', '(props) => ReactNode', '—', isTR ? 'Tam şerit zaman çizelgesi katmanı.' : 'Full timeline lane overlay template.'],
+          ['renderRulerTick', '(props) => ReactNode', '—', isTR ? 'Özel tarih cetveli etiketi.' : 'Custom date ruler tick template.'],
         ]}
       />
 

@@ -67,3 +67,16 @@ export type {
   GanttLocaleCode,
   GanttLocale,
 } from './types/theme';
+
+export type {
+  GanttGridOptions,
+  GanttRowVisualStyle,
+  GanttRowStyleContext,
+  GanttTreeHeaderSlotProps,
+  GanttGroupRowSlotProps,
+  GanttTaskRowSlotProps,
+  GanttTaskBarSlotProps,
+  GanttGroupBarSlotProps,
+  GanttTimelineRowSlotProps,
+  GanttRulerTickSlotProps,
+} from './types/templates';

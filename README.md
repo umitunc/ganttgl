@@ -111,6 +111,7 @@ export default function App() {
   - One-click **Parallel** & **Sequential** auto-layout with built-in accessible confirm dialog
 - **Workday Calendar & Holidays**: Mon–Fri skipping by default with optional ISO holiday strings (`holidays={['2026-01-01']}`), or 7-day calendar mode (`workdaysOnly={false}`).
 - **Dual-Bridge Theme Engine & i18n**: Synchronized DOM + WebGL RGBA tokens (`apple-dark`, `apple-light`, `dark`, `light`) plus partial token overrides and built-in **English (`en`)** and **Turkish (`tr`)** locales.
+- **Full Template & Timeline Line Customization**: Wrap or replace left tree headers/group rows/task rows (`renderTreeHeader`, `renderGroupRow`, `renderTaskRow`), customize timeline bars/lanes/ruler ticks (`renderTaskBar`, `renderGroupBar`, `renderTimelineRow`, `renderRulerTick`), style individual rows via `getRowStyle`, and configure WebGL grid lines & bar geometry via `gridOptions` (`weekInterval`, line widths, dividers, `hideWebGLBars`).
 - **Imperative `GanttApi` Ref & Export**: Programmatic zoom, scroll, expand/collapse, auto-layout, undo/redo, summary stats, `exportJSON()`, and `exportCSV()`.
 
 ---

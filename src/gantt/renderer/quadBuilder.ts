@@ -1,5 +1,7 @@
 import type { GanttRow, RGBA } from '../types/gantt';
+import type { GanttGridOptions, GanttRowVisualStyle } from '../types/templates';
 import type { GanttThemeTokens } from '../types/theme';
+import { hexToRgba } from '../theme/palettes';
 
 export interface GanttQuad {
   x: number;
@@ -24,6 +26,29 @@ export interface GanttRenderState {
   showProgress?: boolean;
   showDependencies?: boolean;
   todayDayIndex?: number | null;
+  gridOptions?: GanttGridOptions;
+  rowStyles?: Record<string, GanttRowVisualStyle>;
+}
+
+/** Computes consistent bar vertical height for both WebGL quads and custom overlay slots. */
+export function resolveGanttBarHeight(
+  row: GanttRow,
+  rowHeight: number,
+  gridOptions?: GanttGridOptions,
+  rowStyle?: GanttRowVisualStyle
+): number {
+  if (typeof rowStyle?.barHeight === 'number' && Number.isFinite(rowStyle.barHeight)) {
+    return Math.max(4, Math.min(rowHeight - 2, rowStyle.barHeight));
+  }
+  if (row.kind === 'group') {
+    const groupH = gridOptions?.groupBarHeight ?? 12;
+    return Math.max(4, Math.min(rowHeight - 4, groupH));
+  }
+  if (typeof gridOptions?.barHeightRatio === 'number' && Number.isFinite(gridOptions.barHeightRatio)) {
+    const ratio = Math.max(0.3, Math.min(0.92, gridOptions.barHeightRatio));
+    return Math.max(8, Math.round(rowHeight * ratio));
+  }
+  return Math.min(24, Math.max(14, rowHeight - 16));
 }
 
 /**
@@ -35,19 +60,33 @@ export function buildGanttQuads(state: GanttRenderState): GanttQuad[] {
   const fullHeight = Math.max(1, state.rows.length * state.rowHeight);
   const scrollY = Math.max(0, state.scrollY ?? 0);
   const viewH = Math.max(1, state.viewportHeight ?? fullHeight);
-  const { theme, rowHeight } = state;
+  const { theme, rowHeight, gridOptions, rowStyles } = state;
   const quads: GanttQuad[] = [];
 
   if (state.rows.length === 0) return quads;
 
+  const showRowDividers = gridOptions?.showRowDividers !== false;
+  const showDayLines = gridOptions?.showDayLines !== false;
+  const showWeekLines = gridOptions?.showWeekLines !== false;
+  const weekInterval = Math.max(1, Math.round(gridOptions?.weekInterval ?? 5));
+  const dayLineWidth = Math.max(0.5, gridOptions?.dayLineWidth ?? 1);
+  const weekLineWidth = Math.max(0.5, gridOptions?.weekLineWidth ?? 1.5);
+  const todayLineWidth = Math.max(0.5, gridOptions?.todayLineWidth ?? 2);
+  const dependencyLineWidth = Math.max(0.5, gridOptions?.dependencyLineWidth ?? 1.5);
+  const hideWebGLBars = Boolean(gridOptions?.hideWebGLBars);
+
   const startRow = Math.max(0, Math.floor(scrollY / rowHeight));
   const endRow = Math.min(state.rows.length - 1, Math.ceil((scrollY + viewH) / rowHeight));
 
-  // 1. Visible row stripes, highlight tints, hover highlight & horizontal dividers
+  // 1. Visible row stripes, highlight tints, custom row backgrounds, hover & dividers
   for (let idx = startRow; idx <= endRow; idx += 1) {
     const row = state.rows[idx];
+    const rowStyle = rowStyles?.[row.rowId];
     const y = idx * rowHeight - scrollY;
-    if (row.kind === 'group') {
+
+    if (rowStyle?.canvasRowBg) {
+      quads.push({ x: 0, y, w: width, h: rowHeight, c: rowStyle.canvasRowBg });
+    } else if (row.kind === 'group') {
       quads.push({ x: 0, y, w: width, h: rowHeight, c: theme.canvasGroupRow });
     } else if (row.highlight) {
       quads.push({ x: 0, y, w: width, h: rowHeight, c: theme.canvasHighlightRow });
@@ -59,25 +98,31 @@ export function buildGanttQuads(state: GanttRenderState): GanttQuad[] {
       quads.push({ x: 0, y, w: width, h: rowHeight, c: theme.canvasHoverRow });
     }
 
-    quads.push({ x: 0, y: y + rowHeight - 1, w: width, h: 1, c: theme.canvasDivider });
+    if (showRowDividers) {
+      quads.push({ x: 0, y: y + rowHeight - 1, w: width, h: 1, c: theme.canvasDivider });
+    }
   }
 
   // 2. Vertical day & week grid lines (culled to visible viewport window)
-  const startDayVis = Math.max(0, Math.floor(state.scrollX / state.dayWidth));
-  const endDayVis = Math.min(
-    state.totalDays,
-    Math.ceil((state.scrollX + width) / state.dayWidth) + 1
-  );
-  for (let d = startDayVis; d <= endDayVis; d += 1) {
-    const x = d * state.dayWidth - state.scrollX;
-    const isWeek = d % 5 === 0;
-    quads.push({
-      x,
-      y: 0,
-      w: isWeek ? 1.5 : 1,
-      h: viewH,
-      c: isWeek ? theme.canvasGridWeek : theme.canvasGridDay,
-    });
+  if (showDayLines || showWeekLines) {
+    const startDayVis = Math.max(0, Math.floor(state.scrollX / state.dayWidth));
+    const endDayVis = Math.min(
+      state.totalDays,
+      Math.ceil((state.scrollX + width) / state.dayWidth) + 1
+    );
+    for (let d = startDayVis; d <= endDayVis; d += 1) {
+      const isWeek = d % weekInterval === 0;
+      if (isWeek && !showWeekLines) continue;
+      if (!isWeek && !showDayLines) continue;
+      const x = d * state.dayWidth - state.scrollX;
+      quads.push({
+        x,
+        y: 0,
+        w: isWeek ? weekLineWidth : dayLineWidth,
+        h: viewH,
+        c: isWeek ? theme.canvasGridWeek : theme.canvasGridDay,
+      });
+    }
   }
 
   // 3. Optional Today vertical marker line
@@ -87,8 +132,8 @@ export function buildGanttQuads(state: GanttRenderState): GanttQuad[] {
     state.todayDayIndex <= state.totalDays
   ) {
     const tx = state.todayDayIndex * state.dayWidth - state.scrollX;
-    if (tx >= -2 && tx <= width + 2) {
-      quads.push({ x: tx, y: 0, w: 2, h: viewH, c: theme.canvasTodayLine });
+    if (tx >= -todayLineWidth && tx <= width + todayLineWidth) {
+      quads.push({ x: tx, y: 0, w: todayLineWidth, h: viewH, c: theme.canvasTodayLine });
     }
   }
 
@@ -102,7 +147,7 @@ export function buildGanttQuads(state: GanttRenderState): GanttQuad[] {
     });
 
     const depColor = theme.canvasDependency;
-    const thickness = 1.5;
+    const thickness = dependencyLineWidth;
 
     state.rows.forEach((row, toIdx) => {
       if (row.kind !== 'task' || !row.dependencies || row.dependencies.length === 0) return;
@@ -140,40 +185,50 @@ export function buildGanttQuads(state: GanttRenderState): GanttQuad[] {
   }
 
   // 5. Visible group summary bracket bars & task bars
-  for (let idx = startRow; idx <= endRow; idx += 1) {
-    const row = state.rows[idx];
-    const x = row.startDay * state.dayWidth - state.scrollX;
-    const w = Math.max(10, row.durationDays * state.dayWidth);
-    if (x + w < -20 || x > width + 20) continue;
+  if (!hideWebGLBars) {
+    for (let idx = startRow; idx <= endRow; idx += 1) {
+      const row = state.rows[idx];
+      const rowStyle = rowStyles?.[row.rowId];
+      if (rowStyle?.hideDefaultBar) continue;
 
-    const yCenter = idx * rowHeight + rowHeight / 2 - scrollY;
-    const isHot = row.rowId === state.hoveredRowId || row.rowId === state.activeRowId;
+      const x = row.startDay * state.dayWidth - state.scrollX;
+      const w = Math.max(10, row.durationDays * state.dayWidth);
+      if (x + w < -20 || x > width + 20) continue;
 
-    if (row.kind === 'group') {
-      const barH = 12;
+      const yCenter = idx * rowHeight + rowHeight / 2 - scrollY;
+      const isHot = row.rowId === state.hoveredRowId || row.rowId === state.activeRowId;
+      const barH = resolveGanttBarHeight(row, rowHeight, gridOptions, rowStyle);
       const barY = yCenter - barH / 2;
-      const barColor = isHot ? theme.canvasGroupBarHot : theme.canvasGroupBar;
-      quads.push({ x, y: barY, w, h: barH, c: barColor });
-      quads.push({ x, y: barY + barH, w: 4, h: 5, c: barColor });
-      quads.push({ x: x + w - 4, y: barY + barH, w: 4, h: 5, c: barColor });
-      if (state.showProgress !== false && row.progress > 0) {
-        const pW = Math.max(2, (w * row.progress) / 100);
-        quads.push({ x, y: barY + barH - 3, w: pW, h: 3, c: theme.canvasGroupBarHot });
-      }
-    } else {
-      const barH = Math.min(24, Math.max(14, rowHeight - 16));
-      const barY = yCenter - barH / 2;
-      const alpha = isHot ? 1 : 0.9;
-      quads.push({ x, y: barY, w, h: barH, c: [row.color[0], row.color[1], row.color[2], alpha] });
 
-      if (state.showProgress !== false && row.progress > 0) {
-        const pW = Math.max(2, (w * row.progress) / 100);
-        quads.push({ x, y: barY + barH - 4, w: pW, h: 4, c: theme.canvasProgressFill });
-      }
+      if (row.kind === 'group') {
+        const barColor = rowStyle?.barColor
+          ? hexToRgba(rowStyle.barColor, isHot ? 0.98 : 0.9)
+          : isHot
+            ? theme.canvasGroupBarHot
+            : theme.canvasGroupBar;
+        quads.push({ x, y: barY, w, h: barH, c: barColor });
+        quads.push({ x, y: barY + barH, w: 4, h: 5, c: barColor });
+        quads.push({ x: x + w - 4, y: barY + barH, w: 4, h: 5, c: barColor });
+        if (state.showProgress !== false && row.progress > 0) {
+          const pW = Math.max(2, (w * row.progress) / 100);
+          quads.push({ x, y: barY + barH - 3, w: pW, h: 3, c: rowStyle?.progressColor ?? theme.canvasGroupBarHot });
+        }
+      } else {
+        const alpha = isHot ? 1 : 0.9;
+        const barRgba: RGBA = rowStyle?.barColor
+          ? hexToRgba(rowStyle.barColor, alpha)
+          : [row.color[0], row.color[1], row.color[2], alpha];
+        quads.push({ x, y: barY, w, h: barH, c: barRgba });
 
-      if (isHot) {
-        quads.push({ x: x + 2, y: barY + 4, w: 3, h: Math.max(4, barH - 8), c: theme.canvasResizeHandle });
-        quads.push({ x: x + w - 5, y: barY + 4, w: 3, h: Math.max(4, barH - 8), c: theme.canvasResizeHandle });
+        if (state.showProgress !== false && row.progress > 0) {
+          const pW = Math.max(2, (w * row.progress) / 100);
+          quads.push({ x, y: barY + barH - 4, w: pW, h: 4, c: rowStyle?.progressColor ?? theme.canvasProgressFill });
+        }
+
+        if (isHot) {
+          quads.push({ x: x + 2, y: barY + 4, w: 3, h: Math.max(4, barH - 8), c: theme.canvasResizeHandle });
+          quads.push({ x: x + w - 5, y: barY + 4, w: 3, h: Math.max(4, barH - 8), c: theme.canvasResizeHandle });
+        }
       }
     }
   }

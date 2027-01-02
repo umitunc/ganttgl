@@ -1,21 +1,34 @@
-import { useState } from 'react';
-import type { GanttGroup, GanttRow, GanttTreeDragSource } from '../types/gantt';
+import { useState, type ReactNode } from 'react';
+import type { GanttCalendarOptions, GanttGroup, GanttRow, GanttTreeDragSource } from '../types/gantt';
+import type {
+  GanttGroupRowSlotProps,
+  GanttRowVisualStyle,
+  GanttTaskRowSlotProps,
+  GanttTreeHeaderSlotProps,
+} from '../types/templates';
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
+import { addScheduleDays } from '../core/CalendarEngine';
 import { reorderGanttTree } from '../core/ScheduleEngine';
-import { ChevronIcon, FolderIcon, GripIcon } from './GanttIcons';
-import { GanttTreeAvatar } from './GanttTreeAvatar';
+import { GanttTreeDefaultRowContent } from './GanttTreeDefaultRowContent';
 
 interface GanttLeftTreeProps {
   rows: GanttRow[];
   groups: GanttGroup[];
+  taskCount: number;
   width: number;
   rowHeight: number;
   collapsed: Set<string>;
   hoveredRow: GanttRow | null;
   editable: boolean;
   headerTitle: string;
+  baseStartDate: Date;
+  calendarOptions: GanttCalendarOptions;
+  rowStyles?: Record<string, GanttRowVisualStyle>;
   theme: GanttThemeTokens;
   locale: GanttLocale;
+  renderTreeHeader?: (props: GanttTreeHeaderSlotProps) => ReactNode;
+  renderGroupRow?: (props: GanttGroupRowSlotProps) => ReactNode;
+  renderTaskRow?: (props: GanttTaskRowSlotProps) => ReactNode;
   onToggleGroup: (groupId: string) => void;
   onHoverRow: (row: GanttRow | null) => void;
   onInspectTask: (groupId: string, taskIdx: number, fallbackStartDay: number, anchorRect: DOMRect) => void;
@@ -23,15 +36,18 @@ interface GanttLeftTreeProps {
   onReorderGroups: (nextGroups: GanttGroup[]) => void;
 }
 
-/** Sticky collapsible hierarchy tree supporting drag-and-drop, avatars, task sizes, and completion checks. */
+/** Sticky collapsible hierarchy tree supporting drag-and-drop, avatars, task sizes, completion checks, and custom slots. */
 export function GanttLeftTree({
-  rows, groups, width, rowHeight, collapsed, hoveredRow, editable, headerTitle, theme, locale,
+  rows, groups, taskCount, width, rowHeight, collapsed, hoveredRow, editable, headerTitle,
+  baseStartDate, calendarOptions, rowStyles, theme, locale,
+  renderTreeHeader, renderGroupRow, renderTaskRow,
   onToggleGroup, onHoverRow, onInspectTask, onEditTask, onReorderGroups,
 }: GanttLeftTreeProps) {
   const [dragSource, setDragSource] = useState<GanttTreeDragSource | null>(null);
   const [dropTargetRowId, setDropTargetRowId] = useState<string | null>(null);
   const isRoomy = rowHeight >= 48;
   const avatarDiameter = isRoomy ? 32 : 24;
+  const groupMap = new Map(groups.map((g) => [g.id, g]));
 
   return (
     <div
@@ -65,7 +81,9 @@ export function GanttLeftTree({
           boxSizing: 'border-box',
         }}
       >
-        {headerTitle}
+        {renderTreeHeader
+          ? renderTreeHeader({ title: headerTitle, width, groupCount: groups.length, taskCount, theme, locale })
+          : headerTitle}
       </div>
 
       {rows.map((row) => {
@@ -73,14 +91,14 @@ export function GanttLeftTree({
         const isCompleted = !isGroup && row.progress >= 100;
         const isHighlight = !isGroup && Boolean(row.highlight);
         const isHovered = hoveredRow?.rowId === row.rowId;
+        const isCollapsed = collapsed.has(row.groupId);
         const isDropTarget = dropTargetRowId === row.rowId;
-        const hasAssignee = !isGroup && Boolean(row.assignee || row.assigneeAvatarUrl);
-        const pctLabel = locale.code === 'tr' ? `%${row.progress}` : `${row.progress}%`;
+        const rowStyle = rowStyles?.[row.rowId];
 
         const completedBg = theme.isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.06)';
         const completedHoverBg = theme.isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.11)';
 
-        const rowBg = isGroup
+        const defaultRowBg = isGroup
           ? theme.bgGroupRow
           : isHovered
             ? isHighlight
@@ -93,6 +111,64 @@ export function GanttLeftTree({
               : isCompleted
                 ? completedBg
                 : theme.bg;
+
+        const defaultContent = (
+          <GanttTreeDefaultRowContent
+            row={row}
+            isGroup={isGroup}
+            isCompleted={isCompleted}
+            isHighlight={isHighlight}
+            isCollapsed={isCollapsed}
+            isRoomy={isRoomy}
+            avatarDiameter={avatarDiameter}
+            editable={editable}
+            theme={theme}
+            locale={locale}
+          />
+        );
+
+        const group = groupMap.get(row.groupId);
+        const task = !isGroup && group && row.taskIdx !== undefined ? group.items[row.taskIdx] : undefined;
+
+        let content: ReactNode = defaultContent;
+        if (isGroup && renderGroupRow && group) {
+          content = renderGroupRow({
+            group,
+            row,
+            isCollapsed,
+            isHovered,
+            editable,
+            theme,
+            locale,
+            toggleCollapse: () => onToggleGroup(row.groupId),
+            defaultContent,
+          });
+        } else if (!isGroup && renderTaskRow && group && task && row.taskIdx !== undefined) {
+          const startDate = addScheduleDays(baseStartDate, row.startDay, calendarOptions);
+          const endDate = addScheduleDays(baseStartDate, row.startDay + row.durationDays, calendarOptions);
+          content = renderTaskRow({
+            task,
+            group,
+            row,
+            taskIdx: row.taskIdx,
+            startDate,
+            endDate,
+            isHovered,
+            isCompleted,
+            editable,
+            theme,
+            locale,
+            openInfo: (rect) => onInspectTask(row.groupId, row.taskIdx!, row.startDay, rect),
+            openEdit: (rect) => onEditTask(row.groupId, row.taskIdx!, row.startDay, rect),
+            defaultContent,
+          });
+        }
+
+        const defaultBorderLeft = isHighlight
+          ? `3px solid ${theme.badgeHighlightFg}`
+          : isCompleted
+            ? '3px solid #10b981'
+            : undefined;
 
         return (
           <div
@@ -151,146 +227,15 @@ export function GanttLeftTree({
               padding: isGroup ? '0 10px' : isHighlight ? '0 10px 0 12px' : '0 10px 0 14px',
               borderTop: isDropTarget ? `2px solid ${theme.accent}` : undefined,
               borderBottom: `1px solid ${theme.border}`,
-              borderLeft: isHighlight
-                ? `3px solid ${theme.badgeHighlightFg}`
-                : isCompleted
-                  ? '3px solid #10b981'
-                  : undefined,
-              background: rowBg,
+              borderLeft: rowStyle?.borderLeft ?? defaultBorderLeft,
+              background: rowStyle?.rowBackground ?? defaultRowBg,
               cursor: 'pointer',
               fontSize: isGroup ? '12.5px' : '12px',
               color: theme.text,
               userSelect: 'none',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
-              {editable && <GripIcon color={theme.textMuted} />}
-              {isGroup ? (
-                <>
-                  <ChevronIcon isCollapsed={collapsed.has(row.groupId)} color={theme.textSecondary} />
-                  <FolderIcon color={row.hexColor} />
-                </>
-              ) : hasAssignee || row.size ? (
-                <GanttTreeAvatar
-                  name={row.assignee}
-                  avatarUrl={row.assigneeAvatarUrl}
-                  size={row.size}
-                  color={row.hexColor}
-                  completed={isCompleted}
-                  diameter={avatarDiameter}
-                  theme={theme}
-                />
-              ) : isCompleted ? (
-                <span
-                  aria-label="Completed"
-                  style={{
-                    width: '16px',
-                    height: '16px',
-                    borderRadius: '50%',
-                    background: '#10b981',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <path d="M2.2 6.4L4.8 9L9.8 3.2" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-              ) : (
-                <span
-                  style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: row.hexColor,
-                    flexShrink: 0,
-                  }}
-                />
-              )}
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
-                  <span
-                    style={{
-                      fontWeight: isGroup ? 700 : 600,
-                      color: isGroup ? theme.text : isCompleted ? (theme.isDark ? '#6ee7b7' : '#047857') : theme.textSecondary,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.25,
-                    }}
-                  >
-                    {row.title}
-                  </span>
-                  {!isGroup && row.badge && row.badge !== row.size && (
-                    <span
-                      style={{
-                        fontSize: '8.5px',
-                        fontWeight: 800,
-                        letterSpacing: '0.03em',
-                        padding: '1px 4px',
-                        borderRadius: '4px',
-                        background: theme.badgeHighlightBg,
-                        color: theme.badgeHighlightFg,
-                        border: `1px solid ${theme.badgeHighlightBorder}`,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {row.badge}
-                    </span>
-                  )}
-                </div>
-
-                {isRoomy && (isGroup ? Boolean(row.subtitle) : Boolean(row.assignee)) && (
-                  <span
-                    style={{
-                      fontSize: '10.5px',
-                      fontWeight: 500,
-                      color: theme.textMuted,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {isGroup ? row.subtitle : row.assignee}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-end',
-                gap: '2px',
-                flexShrink: 0,
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              <span style={{ fontSize: '10.5px', fontWeight: 600, color: theme.textMuted, lineHeight: 1.2 }}>
-                {row.durationDays}{locale.dayUnit}
-              </span>
-              {isRoomy && (
-                <span
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    lineHeight: 1.2,
-                    color: isCompleted
-                      ? '#10b981'
-                      : isHighlight
-                        ? theme.danger
-                        : theme.textSecondary,
-                  }}
-                >
-                  {isCompleted ? `✓ ${pctLabel}` : pctLabel}
-                </span>
-              )}
-            </div>
+            {content}
           </div>
         );
       })}

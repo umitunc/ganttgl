@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GanttGroup, GanttPopoverState, GanttRow, GanttTask } from '../types/gantt';
+import type { GanttGridOptions, GanttRowVisualStyle } from '../types/templates';
 import type { GanttThemeTokens } from '../types/theme';
 import {
   applyGanttDragDelta,
@@ -27,6 +28,8 @@ interface UseGanttCanvasControllerParams {
   showProgress: boolean;
   showDependencies: boolean;
   todayDayIndex: number | null;
+  gridOptions?: GanttGridOptions;
+  rowStyles?: Record<string, GanttRowVisualStyle>;
   onChangeGroups: (next: GanttGroup[]) => void;
   onHoverRow: (row: GanttRow | null) => void;
   onTogglePinnedDay: (day: number) => void;
@@ -44,7 +47,7 @@ interface UseGanttCanvasControllerParams {
 export function useGanttCanvasController(params: UseGanttCanvasControllerParams) {
   const {
     groups, rows, totalDays, dayWidth, rowHeight, scrollX, scrollY, viewportWidth, viewportHeight,
-    editable, hoveredRow, theme, showProgress, showDependencies, todayDayIndex,
+    editable, hoveredRow, theme, showProgress, showDependencies, todayDayIndex, gridOptions, rowStyles,
     onChangeGroups, onHoverRow, onTogglePinnedDay, onOpenPopover, onPushHistory,
     onTaskClick, onTaskDoubleClick, onTaskMove, onTaskResize, onGroupShift, onRendererReady,
   } = params;
@@ -94,10 +97,12 @@ export function useGanttCanvasController(params: UseGanttCanvasControllerParams)
         showProgress,
         showDependencies,
         todayDayIndex,
+        gridOptions,
+        rowStyles,
       });
     });
     return () => cancelAnimationFrame(raf);
-  }, [rows, totalDays, dayWidth, rowHeight, scrollX, scrollY, viewportWidth, viewportHeight, hoveredRow, drag, theme, showProgress, showDependencies, todayDayIndex, resizeTick]);
+  }, [rows, totalDays, dayWidth, rowHeight, scrollX, scrollY, viewportWidth, viewportHeight, hoveredRow, drag, theme, showProgress, showDependencies, todayDayIndex, gridOptions, rowStyles, resizeTick]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

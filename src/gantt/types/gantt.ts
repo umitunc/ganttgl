@@ -1,5 +1,17 @@
 import type { ReactNode } from 'react';
 import type { GanttLocale, GanttLocaleCode, GanttThemeName, GanttThemeTokens } from './theme';
+import type {
+  GanttGridOptions,
+  GanttGroupBarSlotProps,
+  GanttGroupRowSlotProps,
+  GanttRowStyleContext,
+  GanttRowVisualStyle,
+  GanttRulerTickSlotProps,
+  GanttTaskBarSlotProps,
+  GanttTaskRowSlotProps,
+  GanttTimelineRowSlotProps,
+  GanttTreeHeaderSlotProps,
+} from './templates';
 
 export type RGBA = [number, number, number, number];
 
@@ -159,6 +171,12 @@ export interface GanttProps {
   defaultDayWidth?: number;
   /** Row height in pixels. Defaults to 38. */
   rowHeight?: number;
+  /** Override left tree column width in pixels (responsive default when omitted). */
+  treeWidth?: number;
+  /** Customize grid lines, dividers, week interval, line widths, and bar geometry. */
+  gridOptions?: GanttGridOptions;
+  /** Optional per-row visual style hook for tree rows and WebGL timeline lanes/bars. */
+  getRowStyle?: (row: GanttRow, ctx: GanttRowStyleContext) => GanttRowVisualStyle | undefined;
   /** Optional CSS height for the split viewport body (enables vertical scrolling). */
   height?: number | string;
   /** Show top toolbar. Defaults to true. */
@@ -205,4 +223,18 @@ export interface GanttProps {
   renderEditPopover?: (props: GanttPopoverSlotProps) => ReactNode;
   /** Extra controls injected into the right side of the toolbar. */
   renderToolbarExtra?: () => ReactNode;
+  /** Custom sticky left tree header renderer. */
+  renderTreeHeader?: (props: GanttTreeHeaderSlotProps) => ReactNode;
+  /** Custom left tree group row renderer (receives defaultContent for wrapping). */
+  renderGroupRow?: (props: GanttGroupRowSlotProps) => ReactNode;
+  /** Custom left tree task row renderer (receives defaultContent for wrapping). */
+  renderTaskRow?: (props: GanttTaskRowSlotProps) => ReactNode;
+  /** Custom timeline task bar overlay renderer. */
+  renderTaskBar?: (props: GanttTaskBarSlotProps) => ReactNode;
+  /** Custom timeline group summary bar overlay renderer. */
+  renderGroupBar?: (props: GanttGroupBarSlotProps) => ReactNode;
+  /** Custom full-width timeline lane overlay renderer (e.g. milestones, baselines, SLAs). */
+  renderTimelineRow?: (props: GanttTimelineRowSlotProps) => ReactNode;
+  /** Custom date ruler tick renderer. */
+  renderRulerTick?: (props: GanttRulerTickSlotProps) => ReactNode;
 }

@@ -16,6 +16,9 @@
 | `locale` | `'en' \| 'tr' \| Partial<GanttLocale>` | `'en'` | Language preset or overrides |
 | `dayWidth` / `defaultDayWidth` | `number` | `28` | Horizontal pixels per day (8–64) |
 | `rowHeight` | `number` | `38` | Row height in pixels |
+| `treeWidth` | `number` | auto | Override left tree column width in pixels |
+| `gridOptions` | `GanttGridOptions` | `undefined` | Customize grid lines, week interval, line widths, and bar sizing |
+| `getRowStyle` | `(row, ctx) => GanttRowVisualStyle \| undefined` | `undefined` | Per-row CSS & WebGL lane/bar style hook |
 | `height` | `number \| string` | `undefined` | Optional max viewport height (vertical scroll) |
 | `showToolbar` | `boolean` | `true` | Toggle top toolbar |
 | `showHintBar` | `boolean` | `true` | Toggle bottom hint line |
@@ -31,6 +34,28 @@
 
 `onTaskClick`, `onTaskDoubleClick`, `onTaskMove`, `onTaskResize`, `onGroupShift`, `onReorder`, `onLayoutChange`, `onZoomChange`, `onDayPin`, `onUndo`, `onRedo`, `onRendererReady`.
 
-## Custom Slots
+## Custom Templates & Render Slots
 
-`renderInfoPopover`, `renderEditPopover`, `renderToolbarExtra`.
+- **Popovers & Toolbar:** `renderInfoPopover`, `renderEditPopover`, `renderToolbarExtra`
+- **Left Tree:** `renderTreeHeader`, `renderGroupRow` (includes `defaultContent`), `renderTaskRow` (includes `defaultContent`)
+- **Timeline Canvas Overlay:** `renderTaskBar`, `renderGroupBar`, `renderTimelineRow` (provides `dayToX(dayOffset)` for milestones/SLAs/baselines), `renderRulerTick`
+
+## `GanttGridOptions`
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `showDayLines` | `boolean` | `true` | Toggle vertical day grid lines |
+| `showWeekLines` | `boolean` | `true` | Toggle thicker vertical week lines |
+| `showRowDividers` | `boolean` | `true` | Toggle horizontal row dividers |
+| `weekInterval` | `number` | `5` | Days between week divider lines (`7` for 7-day calendar) |
+| `dayLineWidth` | `number` | `1` | Day grid line width in px |
+| `weekLineWidth` | `number` | `1.5` | Week divider line width in px |
+| `todayLineWidth` | `number` | `2` | Today vertical marker line width in px |
+| `dependencyLineWidth` | `number` | `1.5` | Finish-to-start connector stroke width in px |
+| `barHeightRatio` | `number` | auto | Task bar height fraction of `rowHeight` (`0.3..0.92`) |
+| `groupBarHeight` | `number` | `12` | Group summary bracket bar height in px |
+| `hideWebGLBars` | `boolean` | `false` | Hide default WebGL bars when using custom `renderTaskBar` / `renderGroupBar` templates |
+
+## `getRowStyle` Return Shape (`GanttRowVisualStyle`)
+
+`rowBackground`, `canvasRowBg` (WebGL RGBA), `barColor` (hex), `borderLeft`, `barHeight` (px), `progressColor` (WebGL RGBA), `hideDefaultBar` (boolean).

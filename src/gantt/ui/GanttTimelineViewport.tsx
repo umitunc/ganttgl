@@ -1,18 +1,32 @@
-import { type RefObject } from 'react';
-import type { GanttCalendarOptions, GanttRow } from '../types/gantt';
+import type { ReactNode, RefObject } from 'react';
+import type { GanttCalendarOptions, GanttGroup, GanttRow } from '../types/gantt';
+import type {
+  GanttGridOptions,
+  GanttGroupBarSlotProps,
+  GanttRowVisualStyle,
+  GanttRulerTickSlotProps,
+  GanttTaskBarSlotProps,
+  GanttTimelineRowSlotProps,
+} from '../types/templates';
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
 import { addScheduleDays, formatShortDate } from '../core/CalendarEngine';
 import { getGanttDayFromOffsetX } from '../core/HitTestEngine';
 import { useSpaceHandPan } from '../hooks/useSpaceHandPan';
 import { GanttDayGuide } from './GanttDayGuide';
+import { GanttTimelineOverlay } from './GanttTimelineOverlay';
 
 interface GanttTimelineViewportProps {
   scrollWrapRef: RefObject<HTMLDivElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
   rows?: GanttRow[];
+  groups?: GanttGroup[];
   scrollX?: number;
   scrollY?: number;
   showProgress?: boolean;
+  hoveredRowId?: string | null;
+  activeRowId?: string | null;
+  gridOptions?: GanttGridOptions;
+  rowStyles?: Record<string, GanttRowVisualStyle>;
   treeWidth: number;
   viewportWidth: number;
   viewportHeight: number;
@@ -29,6 +43,10 @@ interface GanttTimelineViewportProps {
   cursorStyle: string;
   theme: GanttThemeTokens;
   locale: GanttLocale;
+  renderTaskBar?: (props: GanttTaskBarSlotProps) => ReactNode;
+  renderGroupBar?: (props: GanttGroupBarSlotProps) => ReactNode;
+  renderTimelineRow?: (props: GanttTimelineRowSlotProps) => ReactNode;
+  renderRulerTick?: (props: GanttRulerTickSlotProps) => ReactNode;
   onHoverDay: (day: number | null) => void;
   onTogglePinnedDay: (day: number) => void;
   onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => void;
@@ -40,15 +58,17 @@ interface GanttTimelineViewportProps {
 
 /**
  * Non-scrolling timeline column embedded inside the single unified Gantt scroll container.
- * Uses a sticky viewport-sized WebGL canvas with 2D culling for smooth 500+ row scrolling.
+ * Uses a sticky viewport-sized WebGL canvas with 2D culling and optional custom overlay slots.
  */
 export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
   const {
-    scrollWrapRef, canvasRef, rows = [], scrollX = 0, scrollY = 0, showProgress = true,
+    scrollWrapRef, canvasRef, rows = [], groups = [], scrollX = 0, scrollY = 0, showProgress = true,
+    hoveredRowId = null, activeRowId = null, gridOptions, rowStyles,
     treeWidth, viewportWidth, viewportHeight,
     totalDays, dayWidth, rowHeight, rowCount,
     baseStartDate, calendarOptions, hoveredDay, pinnedDay, todayDayIndex,
     isDragging, cursorStyle, theme, locale,
+    renderTaskBar, renderGroupBar, renderTimelineRow, renderRulerTick,
     onHoverDay, onTogglePinnedDay,
     onPointerDown, onPointerMove, onPointerUp, onDoubleClick, onPointerLeave,
   } = props;
@@ -99,7 +119,9 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
           zIndex: 15,
           borderBottom: `1px solid ${theme.border}`,
           backgroundColor: theme.bgRuler,
-          backgroundImage: `repeating-linear-gradient(to right, ${theme.border} 0, ${theme.border} 1px, transparent 1px, transparent ${dayWidth}px)`,
+          backgroundImage: gridOptions?.showDayLines === false
+            ? undefined
+            : `repeating-linear-gradient(to right, ${theme.border} 0, ${theme.border} 1px, transparent 1px, transparent ${dayWidth}px)`,
           cursor: pan.isPanning ? 'grabbing' : pan.isSpacePressed ? 'grab' : 'pointer',
           boxSizing: 'border-box',
         }}
@@ -107,6 +129,14 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
         {Array.from({ length: Math.ceil(totalDays / tickStep) }, (_, idx) => {
           const day = idx * tickStep;
           const d = addScheduleDays(baseStartDate, day, calendarOptions);
+          const defaultContent = (
+            <>
+              <strong style={{ fontWeight: 700 }}>{formatShortDate(d, locale.code)}</strong>
+              <span style={{ fontSize: '9.5px', color: theme.textMuted }}>
+                {locale.dayLabel} {day + 1}
+              </span>
+            </>
+          );
           return (
             <div
               key={day}
@@ -126,10 +156,18 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
                 pointerEvents: 'none',
               }}
             >
-              <strong style={{ fontWeight: 700 }}>{formatShortDate(d, locale.code)}</strong>
-              <span style={{ fontSize: '9.5px', color: theme.textMuted }}>
-                {locale.dayLabel} {day + 1}
-              </span>
+              {renderRulerTick
+                ? renderRulerTick({
+                    day,
+                    date: d,
+                    left: day * dayWidth,
+                    width: tickStep * dayWidth,
+                    isToday: day === todayDayIndex,
+                    theme,
+                    locale,
+                    defaultContent,
+                  })
+                : defaultContent}
             </div>
           );
         })}
@@ -195,57 +233,29 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
               touchAction: 'none',
             }}
           />
-          {showProgress && rows.length > 0 && (() => {
-            const startRow = Math.max(0, Math.floor(scrollY / rowHeight));
-            const endRow = Math.min(rows.length - 1, Math.ceil((scrollY + canvasCssHeight) / rowHeight));
-            const labels: React.ReactNode[] = [];
-            for (let idx = startRow; idx <= endRow; idx += 1) {
-              const row = rows[idx];
-              const barX = row.startDay * dayWidth - scrollX;
-              const barW = Math.max(10, row.durationDays * dayWidth);
-              if (barX + barW < -60 || barX > canvasCssWidth + 20) continue;
-              const pct = Math.max(0, Math.min(100, Math.round(row.progress)));
-              const text = locale.code === 'tr' ? `%${pct}` : `${pct}%`;
-              const yCenter = idx * rowHeight + rowHeight / 2 - scrollY;
-              const inside = row.kind === 'task' && barW >= 42;
-              labels.push(
-                <span
-                  key={row.rowId}
-                  style={{
-                    position: 'absolute',
-                    left: inside ? `${barX + 6}px` : `${barX + barW + 6}px`,
-                    top: `${yCenter}px`,
-                    transform: 'translateY(-50%)',
-                    fontSize: row.kind === 'group' ? '10px' : '10.5px',
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    letterSpacing: '0.01em',
-                    color: inside ? '#ffffff' : theme.textSecondary,
-                    textShadow: inside ? '0 1px 2px rgba(15, 23, 42, 0.38)' : 'none',
-                    whiteSpace: 'nowrap',
-                    pointerEvents: 'none',
-                    fontVariantNumeric: 'tabular-nums',
-                    userSelect: 'none',
-                  }}
-                >
-                  {text}
-                </span>,
-              );
-            }
-            return (
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  overflow: 'hidden',
-                  pointerEvents: 'none',
-                }}
-              >
-                {labels}
-              </div>
-            );
-          })()}
+          <GanttTimelineOverlay
+            rows={rows}
+            groups={groups}
+            scrollX={scrollX}
+            scrollY={scrollY}
+            canvasCssWidth={canvasCssWidth}
+            canvasCssHeight={canvasCssHeight}
+            totalDays={totalDays}
+            dayWidth={dayWidth}
+            rowHeight={rowHeight}
+            baseStartDate={baseStartDate}
+            calendarOptions={calendarOptions}
+            hoveredRowId={hoveredRowId}
+            activeRowId={activeRowId}
+            showProgress={showProgress}
+            gridOptions={gridOptions}
+            rowStyles={rowStyles}
+            theme={theme}
+            locale={locale}
+            renderTaskBar={renderTaskBar}
+            renderGroupBar={renderGroupBar}
+            renderTimelineRow={renderTimelineRow}
+          />
         </div>
       </div>
 
