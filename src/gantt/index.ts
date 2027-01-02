@@ -72,6 +72,8 @@ export type {
   GanttGridOptions,
   GanttRowVisualStyle,
   GanttRowStyleContext,
+  GanttTaskRowParts,
+  GanttGroupRowParts,
   GanttTreeHeaderSlotProps,
   GanttGroupRowSlotProps,
   GanttTaskRowSlotProps,

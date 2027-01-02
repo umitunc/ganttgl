@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { GanttCalendarOptions, GanttGroup, GanttRow, GanttTreeDragSource } from '../types/gantt';
 import type {
   GanttGroupRowSlotProps,
@@ -9,7 +9,9 @@ import type {
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
 import { addScheduleDays } from '../core/CalendarEngine';
 import { reorderGanttTree } from '../core/ScheduleEngine';
-import { GanttTreeDefaultRowContent } from './GanttTreeDefaultRowContent';
+import { buildTreeRowParts, GanttTreeDefaultRowContent } from './GanttTreeDefaultRowContent';
+
+const HEADER_HEIGHT = 38;
 
 interface GanttLeftTreeProps {
   rows: GanttRow[];
@@ -29,6 +31,8 @@ interface GanttLeftTreeProps {
   renderTreeHeader?: (props: GanttTreeHeaderSlotProps) => ReactNode;
   renderGroupRow?: (props: GanttGroupRowSlotProps) => ReactNode;
   renderTaskRow?: (props: GanttTaskRowSlotProps) => ReactNode;
+  unstyledTreeRows?: boolean;
+  unstyledTreeHeader?: boolean;
   onToggleGroup: (groupId: string) => void;
   onHoverRow: (row: GanttRow | null) => void;
   onInspectTask: (groupId: string, taskIdx: number, fallbackStartDay: number, anchorRect: DOMRect) => void;
@@ -36,11 +40,11 @@ interface GanttLeftTreeProps {
   onReorderGroups: (nextGroups: GanttGroup[]) => void;
 }
 
-/** Sticky collapsible hierarchy tree supporting drag-and-drop, avatars, task sizes, completion checks, and custom slots. */
+/** Sticky collapsible hierarchy tree supporting default styled rows and blank-canvas TSX templates. */
 export function GanttLeftTree({
   rows, groups, taskCount, width, rowHeight, collapsed, hoveredRow, editable, headerTitle,
   baseStartDate, calendarOptions, rowStyles, theme, locale,
-  renderTreeHeader, renderGroupRow, renderTaskRow,
+  renderTreeHeader, renderGroupRow, renderTaskRow, unstyledTreeRows = false, unstyledTreeHeader = false,
   onToggleGroup, onHoverRow, onInspectTask, onEditTask, onReorderGroups,
 }: GanttLeftTreeProps) {
   const [dragSource, setDragSource] = useState<GanttTreeDragSource | null>(null);
@@ -49,40 +53,33 @@ export function GanttLeftTree({
   const avatarDiameter = isRoomy ? 32 : 24;
   const groupMap = new Map(groups.map((g) => [g.id, g]));
 
+  const headerStyle: CSSProperties = unstyledTreeHeader
+    ? {
+        height: `${HEADER_HEIGHT}px`, position: 'sticky', top: 0, zIndex: 30,
+        background: theme.bgRuler, borderBottom: `1px solid ${theme.border}`,
+        boxSizing: 'border-box', overflow: 'hidden',
+      }
+    : {
+        height: `${HEADER_HEIGHT}px`, position: 'sticky', top: 0, zIndex: 30,
+        display: 'flex', alignItems: 'center', padding: '0 12px', fontSize: '11px',
+        fontWeight: 700, letterSpacing: '0.04em', color: theme.textMuted,
+        background: theme.bgRuler, borderBottom: `1px solid ${theme.border}`,
+        textTransform: 'uppercase', boxSizing: 'border-box',
+      };
+
   return (
     <div
       style={{
-        position: 'sticky',
-        left: 0,
-        zIndex: 25,
-        width: `${width}px`,
-        flexShrink: 0,
-        borderRight: `1px solid ${theme.border}`,
-        background: theme.bg,
-        boxSizing: 'border-box',
+        position: 'sticky', left: 0, zIndex: 25, width: `${width}px`,
+        flexShrink: 0, borderRight: `1px solid ${theme.border}`, background: theme.bg, boxSizing: 'border-box',
       }}
     >
-      <div
-        style={{
-          height: '38px',
-          position: 'sticky',
-          top: 0,
-          zIndex: 30,
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 12px',
-          fontSize: '11px',
-          fontWeight: 700,
-          letterSpacing: '0.04em',
-          color: theme.textMuted,
-          background: theme.bgRuler,
-          borderBottom: `1px solid ${theme.border}`,
-          textTransform: 'uppercase',
-          boxSizing: 'border-box',
-        }}
-      >
+      <div style={headerStyle} data-testid="gantt-tree-header">
         {renderTreeHeader
-          ? renderTreeHeader({ title: headerTitle, width, groupCount: groups.length, taskCount, theme, locale })
+          ? renderTreeHeader({
+              title: headerTitle, width, height: HEADER_HEIGHT,
+              groupCount: groups.length, taskCount, theme, locale,
+            })
           : headerTitle}
       </div>
 
@@ -101,78 +98,65 @@ export function GanttLeftTree({
         const defaultRowBg = isGroup
           ? theme.bgGroupRow
           : isHovered
-            ? isHighlight
-              ? theme.bgHighlightRowHover
-              : isCompleted
-                ? completedHoverBg
-                : theme.bgRowHover
-            : isHighlight
-              ? theme.bgHighlightRow
-              : isCompleted
-                ? completedBg
-                : theme.bg;
+            ? isHighlight ? theme.bgHighlightRowHover : isCompleted ? completedHoverBg : theme.bgRowHover
+            : isHighlight ? theme.bgHighlightRow : isCompleted ? completedBg : theme.bg;
 
-        const defaultContent = (
-          <GanttTreeDefaultRowContent
-            row={row}
-            isGroup={isGroup}
-            isCompleted={isCompleted}
-            isHighlight={isHighlight}
-            isCollapsed={isCollapsed}
-            isRoomy={isRoomy}
-            avatarDiameter={avatarDiameter}
-            editable={editable}
-            theme={theme}
-            locale={locale}
-          />
-        );
-
+        const partsInput = {
+          row, isGroup, isCompleted, isHighlight, isCollapsed, isRoomy,
+          avatarDiameter, editable, theme, locale,
+        };
+        const defaultContent = <GanttTreeDefaultRowContent {...partsInput} />;
         const group = groupMap.get(row.groupId);
         const task = !isGroup && group && row.taskIdx !== undefined ? group.items[row.taskIdx] : undefined;
 
         let content: ReactNode = defaultContent;
         if (isGroup && renderGroupRow && group) {
+          const { groupParts } = buildTreeRowParts(partsInput);
           content = renderGroupRow({
-            group,
-            row,
-            isCollapsed,
-            isHovered,
-            editable,
-            theme,
-            locale,
-            toggleCollapse: () => onToggleGroup(row.groupId),
-            defaultContent,
+            group, row, rowHeight, treeWidth: width, isCollapsed, isHovered, isDropTarget,
+            editable, theme, locale, toggleCollapse: () => onToggleGroup(row.groupId),
+            defaultContent, parts: groupParts,
           });
         } else if (!isGroup && renderTaskRow && group && task && row.taskIdx !== undefined) {
+          const { taskParts } = buildTreeRowParts(partsInput);
           const startDate = addScheduleDays(baseStartDate, row.startDay, calendarOptions);
           const endDate = addScheduleDays(baseStartDate, row.startDay + row.durationDays, calendarOptions);
           content = renderTaskRow({
-            task,
-            group,
-            row,
-            taskIdx: row.taskIdx,
-            startDate,
-            endDate,
-            isHovered,
-            isCompleted,
-            editable,
-            theme,
-            locale,
+            task, group, row, taskIdx: row.taskIdx, rowHeight, treeWidth: width,
+            startDate, endDate, isHovered, isCompleted, isDropTarget, editable, theme, locale,
             openInfo: (rect) => onInspectTask(row.groupId, row.taskIdx!, row.startDay, rect),
             openEdit: (rect) => onEditTask(row.groupId, row.taskIdx!, row.startDay, rect),
-            defaultContent,
+            defaultContent, parts: taskParts,
           });
         }
 
         const defaultBorderLeft = isHighlight
           ? `3px solid ${theme.badgeHighlightFg}`
-          : isCompleted
-            ? '3px solid #10b981'
-            : undefined;
+          : isCompleted ? '3px solid #10b981' : undefined;
+
+        const wrapperStyle: CSSProperties = unstyledTreeRows
+          ? {
+              height: `${rowHeight}px`, width: '100%', boxSizing: 'border-box',
+              borderTop: isDropTarget ? `2px solid ${theme.accent}` : undefined,
+              background: rowStyle?.rowBackground, borderLeft: rowStyle?.borderLeft,
+              overflow: 'hidden',
+            }
+          : {
+              height: `${rowHeight}px`, boxSizing: 'border-box', display: 'flex',
+              alignItems: 'center', justifyContent: 'space-between', gap: '8px',
+              padding: isGroup ? '0 10px' : isHighlight ? '0 10px 0 12px' : '0 10px 0 14px',
+              borderTop: isDropTarget ? `2px solid ${theme.accent}` : undefined,
+              borderBottom: `1px solid ${theme.border}`,
+              borderLeft: rowStyle?.borderLeft ?? defaultBorderLeft,
+              background: rowStyle?.rowBackground ?? defaultRowBg,
+              cursor: 'pointer', fontSize: isGroup ? '12.5px' : '12px',
+              color: theme.text, userSelect: 'none',
+            };
 
         return (
           <div
             key={row.rowId}
+            data-testid={`gantt-tree-row-${row.rowId}`}
             draggable={editable}
             onMouseEnter={() => onHoverRow(row)}
             onMouseLeave={() => onHoverRow(null)}
@@ -190,9 +174,7 @@ export function GanttLeftTree({
               e.dataTransfer.dropEffect = 'move';
               if (dropTargetRowId !== row.rowId) setDropTargetRowId(row.rowId);
             }}
-            onDragLeave={() => {
-              if (dropTargetRowId === row.rowId) setDropTargetRowId(null);
-            }}
+            onDragLeave={() => { if (dropTargetRowId === row.rowId) setDropTargetRowId(null); }}
             onDrop={(e) => {
               e.preventDefault();
               setDropTargetRowId(null);
@@ -201,10 +183,7 @@ export function GanttLeftTree({
               setDragSource(null);
               if (next) onReorderGroups(next);
             }}
-            onDragEnd={() => {
-              setDragSource(null);
-              setDropTargetRowId(null);
-            }}
+            onDragEnd={() => { setDragSource(null); setDropTargetRowId(null); }}
             onClick={(e) => {
               if (isGroup) onToggleGroup(row.groupId);
               else if (row.taskIdx !== undefined) {
@@ -217,23 +196,7 @@ export function GanttLeftTree({
               }
             }}
             title={row.assignee ? `${row.title} — ${row.assignee}` : row.title}
-            style={{
-              height: `${rowHeight}px`,
-              boxSizing: 'border-box',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
-              padding: isGroup ? '0 10px' : isHighlight ? '0 10px 0 12px' : '0 10px 0 14px',
-              borderTop: isDropTarget ? `2px solid ${theme.accent}` : undefined,
-              borderBottom: `1px solid ${theme.border}`,
-              borderLeft: rowStyle?.borderLeft ?? defaultBorderLeft,
-              background: rowStyle?.rowBackground ?? defaultRowBg,
-              cursor: 'pointer',
-              fontSize: isGroup ? '12.5px' : '12px',
-              color: theme.text,
-              userSelect: 'none',
-            }}
+            style={wrapperStyle}
           >
             {content}
           </div>

@@ -206,6 +206,125 @@ export const templatesCustomizationSection: DocSectionDef = {
   }
 />`}
       />
+
+      <h3 style={h3}>{isTR ? 'Low-Level Ham TSX Şablon Modu (unstyledTreeRows & unstyledTreeHeader)' : 'Low-Level Raw TSX Mode (unstyledTreeRows & unstyledTreeHeader)'}</h3>
+      <LiveDemoBox
+        title={isTR ? 'Ham TSX Şablon Demosu (Sıfır Varsayılan Kabuk Stili)' : 'Raw TSX Template Demo (Zero Default Shell Styling)'}
+        subtitle={
+          isTR
+            ? 'Varsayılan padding/flex/uppercase tamamen kaldırılır; satır ve başlık alanı istediğiniz HTML/TSX düzeniyle çizilir.'
+            : 'Strips default padding, flex, border, and uppercase styling so header and rows become blank TSX canvases.'
+        }
+        colors={colors}
+      >
+        <GanttGL
+          defaultGroups={DEMO_GROUPS}
+          theme={isDark ? 'apple-dark' : 'apple-light'}
+          locale={isTR ? 'tr' : 'en'}
+          rowHeight={60}
+          treeWidth={320}
+          showToolbar={false}
+          showHintBar={false}
+          unstyledTreeHeader
+          unstyledTreeRows
+          renderTreeHeader={({ taskCount, theme }) => (
+            <div
+              style={{
+                height: '100%', display: 'grid', gridTemplateColumns: '1fr 64px 52px',
+                alignItems: 'center', padding: '0 10px', fontSize: '10.5px',
+                fontWeight: 700, color: theme.textSecondary,
+              }}
+            >
+              <span>{isTR ? `İş Kalemi (${taskCount})` : `Task (${taskCount})`}</span>
+              <span style={{ textAlign: 'center' }}>{isTR ? 'Durum' : 'Status'}</span>
+              <span style={{ textAlign: 'right' }}>{isTR ? 'Süre' : 'Dur'}</span>
+            </div>
+          )}
+          renderGroupRow={({ group, isCollapsed, toggleCollapse, theme }) => (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); toggleCollapse(); }}
+              style={{
+                width: '100%', height: '100%', display: 'flex', alignItems: 'center',
+                justifyContent: 'space-between', padding: '0 10px', border: 'none',
+                borderBottom: `1px solid ${theme.border}`, background: theme.bgGroupRow,
+                color: theme.text, fontWeight: 800, fontSize: '12px', cursor: 'pointer',
+              }}
+            >
+              <span>{isCollapsed ? '▸' : '▾'} {group.name}</span>
+              <span style={{ fontSize: '10px', color: theme.accentText }}>{group.items.length}</span>
+            </button>
+          )}
+          renderTaskRow={({ task, isCompleted, parts, openEdit, theme }) => (
+            <div
+              style={{
+                width: '100%', height: '100%', display: 'grid',
+                gridTemplateColumns: '1fr 64px 52px', alignItems: 'center', gap: '6px',
+                padding: '0 10px', borderBottom: `1px solid ${theme.border}`,
+                background: isCompleted ? (theme.isDark ? 'rgba(16,185,129,0.08)' : 'rgba(16,185,129,0.06)') : theme.bg,
+                boxSizing: 'border-box',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                {parts.avatar}
+                <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: theme.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {task.title}
+                  </span>
+                  <span style={{ fontSize: '10px', color: theme.textMuted }}>
+                    {task.assignee ?? '—'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); openEdit(e.currentTarget.getBoundingClientRect()); }}
+                style={{
+                  fontSize: '9.5px', fontWeight: 700, padding: '2px 6px', borderRadius: '999px',
+                  border: `1px solid ${isCompleted ? '#10b981' : theme.borderStrong}`,
+                  background: isCompleted ? 'rgba(16,185,129,0.14)' : theme.bgElevated,
+                  color: isCompleted ? '#10b981' : theme.textSecondary, cursor: 'pointer',
+                }}
+              >
+                {isCompleted ? (isTR ? 'Bitti' : 'Done') : (isTR ? 'Açık' : 'Open')}
+              </button>
+              <div style={{ textAlign: 'right' }}>{parts.duration}</div>
+            </div>
+          )}
+        />
+      </LiveDemoBox>
+
+      <CodeBlock
+        title="LowLevelRawTemplate.tsx"
+        langBadge="TSX"
+        isDark={isDark}
+        isTR={isTR}
+        colors={colors}
+        code={`<GanttGL
+  groups={groups}
+  rowHeight={60}
+  treeWidth={320}
+  unstyledTreeHeader
+  unstyledTreeRows
+  renderTreeHeader={({ taskCount }) => (
+    <div className="my-grid-header">
+      <span>Tasks ({taskCount})</span>
+      <span>Status</span>
+      <span>Dur</span>
+    </div>
+  )}
+  renderTaskRow={({ task, isCompleted, parts, openEdit }) => (
+    <div className="my-grid-row">
+      {parts.avatar}
+      <strong>{task.title}</strong>
+      <button onClick={(e) => { e.stopPropagation(); openEdit(e.currentTarget.getBoundingClientRect()); }}>
+        {isCompleted ? 'Done' : 'Edit'}
+      </button>
+      {parts.duration}
+    </div>
+  )}
+/>`}
+      />
     </div>
   ),
 };

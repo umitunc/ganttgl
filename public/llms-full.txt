@@ -92,8 +92,9 @@ export interface GanttGroup {
 - `renderEditPopover(slot: GanttPopoverSlotProps) => ReactNode`
 - `renderToolbarExtra() => ReactNode`
 - `renderTreeHeader(slot: GanttTreeHeaderSlotProps) => ReactNode`
-- `renderGroupRow(slot: GanttGroupRowSlotProps) => ReactNode`
-- `renderTaskRow(slot: GanttTaskRowSlotProps) => ReactNode`
+- `renderGroupRow(slot: GanttGroupRowSlotProps) => ReactNode` (includes `defaultContent` + `parts`)
+- `renderTaskRow(slot: GanttTaskRowSlotProps) => ReactNode` (includes `defaultContent` + `parts`)
+- `unstyledTreeHeader` / `unstyledTreeRows` (boolean): strip default shell padding/flex/borders/typography for blank-canvas TSX templates
 - `renderTaskBar(slot: GanttTaskBarSlotProps) => ReactNode`
 - `renderGroupBar(slot: GanttGroupBarSlotProps) => ReactNode`
 - `renderTimelineRow(slot: GanttTimelineRowSlotProps) => ReactNode`

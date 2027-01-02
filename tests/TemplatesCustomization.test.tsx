@@ -167,4 +167,43 @@ describe('Template slots & grid customization', () => {
     expect(customStyled.some((q) => q.c[0] === 0.1 && q.c[1] === 0.2 && q.c[2] === 0.3 && q.c[3] === 0.4)).toBe(true);
     expect(customStyled.some((q) => q.c[0] === 1 && q.c[1] === 0 && q.c[2] === 0)).toBe(true);
   });
+
+  it('supports unstyledTreeHeader, unstyledTreeRows, and granular row parts for raw TSX templates', () => {
+    render(
+      <GanttGL
+        defaultGroups={groups}
+        locale="en"
+        rowHeight={60}
+        treeWidth={320}
+        unstyledTreeHeader
+        unstyledTreeRows
+        renderTreeHeader={({ taskCount, height }) => (
+          <div data-testid="raw-header">Raw({taskCount})@{height}</div>
+        )}
+        renderGroupRow={({ group, rowHeight, isDropTarget }) => (
+          <div data-testid={`raw-group-${group.id}`}>
+            {group.name}:{rowHeight}:{String(isDropTarget)}
+          </div>
+        )}
+        renderTaskRow={({ task, parts, rowHeight }) => (
+          <div data-testid={`raw-task-${task.id}`}>
+            {parts.avatar}
+            <span>{task.title}@{rowHeight}</span>
+            {parts.duration}
+          </div>
+        )}
+      />,
+    );
+
+    const headerShell = screen.getByTestId('gantt-tree-header');
+    expect(headerShell.style.textTransform).toBe('');
+    expect(headerShell.style.padding).toBe('');
+    expect(screen.getByTestId('raw-header')).toHaveTextContent('Raw(2)@38');
+
+    const taskShell = screen.getByTestId('gantt-tree-row-tsk:g1:t1');
+    expect(taskShell.style.padding).toBe('');
+    expect(taskShell.style.display).toBe('');
+    expect(screen.getByTestId('raw-task-t1')).toHaveTextContent('API Gateway@60');
+    expect(screen.getByTestId('raw-group-g1')).toHaveTextContent('Core Sprint:60:false');
+  });
 });

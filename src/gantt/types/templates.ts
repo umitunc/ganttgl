@@ -53,9 +53,30 @@ export interface GanttRowStyleContext {
   theme: GanttThemeTokens;
 }
 
+export interface GanttTaskRowParts {
+  grip: ReactNode;
+  avatar: ReactNode;
+  badge: ReactNode;
+  title: ReactNode;
+  subtitle: ReactNode;
+  duration: ReactNode;
+  progress: ReactNode;
+}
+
+export interface GanttGroupRowParts {
+  grip: ReactNode;
+  chevron: ReactNode;
+  folder: ReactNode;
+  title: ReactNode;
+  subtitle: ReactNode;
+  duration: ReactNode;
+  progress: ReactNode;
+}
+
 export interface GanttTreeHeaderSlotProps {
   title: string;
   width: number;
+  height: number;
   groupCount: number;
   taskCount: number;
   theme: GanttThemeTokens;
@@ -65,13 +86,17 @@ export interface GanttTreeHeaderSlotProps {
 export interface GanttGroupRowSlotProps {
   group: GanttGroup;
   row: GanttRow;
+  rowHeight: number;
+  treeWidth: number;
   isCollapsed: boolean;
   isHovered: boolean;
+  isDropTarget: boolean;
   editable: boolean;
   theme: GanttThemeTokens;
   locale: GanttLocale;
   toggleCollapse: () => void;
   defaultContent: ReactNode;
+  parts: GanttGroupRowParts;
 }
 
 export interface GanttTaskRowSlotProps {
@@ -79,16 +104,20 @@ export interface GanttTaskRowSlotProps {
   group: GanttGroup;
   row: GanttRow;
   taskIdx: number;
+  rowHeight: number;
+  treeWidth: number;
   startDate: Date;
   endDate: Date;
   isHovered: boolean;
   isCompleted: boolean;
+  isDropTarget: boolean;
   editable: boolean;
   theme: GanttThemeTokens;
   locale: GanttLocale;
   openInfo: (rect: DOMRect) => void;
   openEdit: (rect: DOMRect) => void;
   defaultContent: ReactNode;
+  parts: GanttTaskRowParts;
 }
 
 export interface GanttTaskBarSlotProps {

@@ -34,7 +34,7 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
     onTaskClick, onTaskDoubleClick, onTaskMove, onTaskResize, onGroupShift,
     onReorder, onLayoutChange, onZoomChange, onDayPin, onUndo, onRedo, onRendererReady,
     renderInfoPopover, renderEditPopover, renderToolbarExtra,
-    renderTreeHeader, renderGroupRow, renderTaskRow,
+    renderTreeHeader, renderGroupRow, renderTaskRow, unstyledTreeRows, unstyledTreeHeader,
     renderTaskBar, renderGroupBar, renderTimelineRow, renderRulerTick,
   } = props;
 
@@ -248,6 +248,7 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
             editable={editable} headerTitle={groupColumnTitle ?? locale.groupColumnTitle}
             baseStartDate={baseStartDate} calendarOptions={calendarOptions} rowStyles={rowStyles} theme={theme} locale={locale}
             renderTreeHeader={renderTreeHeader} renderGroupRow={renderGroupRow} renderTaskRow={renderTaskRow}
+            unstyledTreeRows={unstyledTreeRows} unstyledTreeHeader={unstyledTreeHeader}
             onToggleGroup={toggleGroup} onHoverRow={setHoveredRow}
             onInspectTask={(groupId, taskIdx, fallbackStartDay, rect) => {
               const grp = groups.find((g) => g.id === groupId);

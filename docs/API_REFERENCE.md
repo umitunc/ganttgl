@@ -37,7 +37,7 @@
 ## Custom Templates & Render Slots
 
 - **Popovers & Toolbar:** `renderInfoPopover`, `renderEditPopover`, `renderToolbarExtra`
-- **Left Tree:** `renderTreeHeader`, `renderGroupRow` (includes `defaultContent`), `renderTaskRow` (includes `defaultContent`)
+- **Left Tree:** `renderTreeHeader`, `renderGroupRow` (includes `defaultContent` & granular `parts`), `renderTaskRow` (includes `defaultContent` & granular `parts`), `unstyledTreeHeader`, `unstyledTreeRows`
 - **Timeline Canvas Overlay:** `renderTaskBar`, `renderGroupBar`, `renderTimelineRow` (provides `dayToX(dayOffset)` for milestones/SLAs/baselines), `renderRulerTick`
 
 ## `GanttGridOptions`

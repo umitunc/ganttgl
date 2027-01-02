@@ -225,10 +225,14 @@ export interface GanttProps {
   renderToolbarExtra?: () => ReactNode;
   /** Custom sticky left tree header renderer. */
   renderTreeHeader?: (props: GanttTreeHeaderSlotProps) => ReactNode;
-  /** Custom left tree group row renderer (receives defaultContent for wrapping). */
+  /** Custom left tree group row renderer (receives defaultContent and granular parts). */
   renderGroupRow?: (props: GanttGroupRowSlotProps) => ReactNode;
-  /** Custom left tree task row renderer (receives defaultContent for wrapping). */
+  /** Custom left tree task row renderer (receives defaultContent and granular parts). */
   renderTaskRow?: (props: GanttTaskRowSlotProps) => ReactNode;
+  /** Strip default padding, flex, border, and background from left tree row shells for raw TSX templates. */
+  unstyledTreeRows?: boolean;
+  /** Strip default padding, uppercase, and typography from left tree header shell for raw TSX templates. */
+  unstyledTreeHeader?: boolean;
   /** Custom timeline task bar overlay renderer. */
   renderTaskBar?: (props: GanttTaskBarSlotProps) => ReactNode;
   /** Custom timeline group summary bar overlay renderer. */
