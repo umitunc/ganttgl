@@ -3,6 +3,7 @@ import type { GanttGroup, GanttRow, GanttTreeDragSource } from '../types/gantt';
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
 import { reorderGanttTree } from '../core/ScheduleEngine';
 import { ChevronIcon, FolderIcon, GripIcon } from './GanttIcons';
+import { GanttTreeAvatar } from './GanttTreeAvatar';
 
 interface GanttLeftTreeProps {
   rows: GanttRow[];
@@ -22,13 +23,15 @@ interface GanttLeftTreeProps {
   onReorderGroups: (nextGroups: GanttGroup[]) => void;
 }
 
-/** Sticky collapsible hierarchy tree supporting drag-and-drop group and task reordering. */
+/** Sticky collapsible hierarchy tree supporting drag-and-drop, avatars, task sizes, and completion checks. */
 export function GanttLeftTree({
   rows, groups, width, rowHeight, collapsed, hoveredRow, editable, headerTitle, theme, locale,
   onToggleGroup, onHoverRow, onInspectTask, onEditTask, onReorderGroups,
 }: GanttLeftTreeProps) {
   const [dragSource, setDragSource] = useState<GanttTreeDragSource | null>(null);
   const [dropTargetRowId, setDropTargetRowId] = useState<string | null>(null);
+  const isRoomy = rowHeight >= 48;
+  const avatarDiameter = isRoomy ? 32 : 24;
 
   return (
     <div
@@ -67,19 +70,29 @@ export function GanttLeftTree({
 
       {rows.map((row) => {
         const isGroup = row.kind === 'group';
+        const isCompleted = !isGroup && row.progress >= 100;
         const isHighlight = !isGroup && Boolean(row.highlight);
         const isHovered = hoveredRow?.rowId === row.rowId;
         const isDropTarget = dropTargetRowId === row.rowId;
+        const hasAssignee = !isGroup && Boolean(row.assignee || row.assigneeAvatarUrl);
+        const pctLabel = locale.code === 'tr' ? `%${row.progress}` : `${row.progress}%`;
+
+        const completedBg = theme.isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.06)';
+        const completedHoverBg = theme.isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.11)';
 
         const rowBg = isGroup
           ? theme.bgGroupRow
           : isHovered
             ? isHighlight
               ? theme.bgHighlightRowHover
-              : theme.bgRowHover
+              : isCompleted
+                ? completedHoverBg
+                : theme.bgRowHover
             : isHighlight
               ? theme.bgHighlightRow
-              : theme.bg;
+              : isCompleted
+                ? completedBg
+                : theme.bg;
 
         return (
           <div
@@ -127,32 +140,64 @@ export function GanttLeftTree({
                 onEditTask(row.groupId, row.taskIdx, row.startDay, e.currentTarget.getBoundingClientRect());
               }
             }}
-            title={row.title}
+            title={row.assignee ? `${row.title} — ${row.assignee}` : row.title}
             style={{
               height: `${rowHeight}px`,
               boxSizing: 'border-box',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '6px',
-              padding: isGroup ? '0 10px' : isHighlight ? '0 10px 0 15px' : '0 10px 0 18px',
+              gap: '8px',
+              padding: isGroup ? '0 10px' : isHighlight ? '0 10px 0 12px' : '0 10px 0 14px',
               borderTop: isDropTarget ? `2px solid ${theme.accent}` : undefined,
               borderBottom: `1px solid ${theme.border}`,
-              borderLeft: isHighlight ? `3px solid ${theme.badgeHighlightFg}` : undefined,
+              borderLeft: isHighlight
+                ? `3px solid ${theme.badgeHighlightFg}`
+                : isCompleted
+                  ? '3px solid #10b981'
+                  : undefined,
               background: rowBg,
-              cursor: isGroup || editable ? 'pointer' : 'pointer',
+              cursor: 'pointer',
               fontSize: isGroup ? '12.5px' : '12px',
               color: theme.text,
               userSelect: 'none',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
               {editable && <GripIcon color={theme.textMuted} />}
               {isGroup ? (
                 <>
                   <ChevronIcon isCollapsed={collapsed.has(row.groupId)} color={theme.textSecondary} />
                   <FolderIcon color={row.hexColor} />
                 </>
+              ) : hasAssignee || row.size ? (
+                <GanttTreeAvatar
+                  name={row.assignee}
+                  avatarUrl={row.assigneeAvatarUrl}
+                  size={row.size}
+                  color={row.hexColor}
+                  completed={isCompleted}
+                  diameter={avatarDiameter}
+                  theme={theme}
+                />
+              ) : isCompleted ? (
+                <span
+                  aria-label="Completed"
+                  style={{
+                    width: '16px',
+                    height: '16px',
+                    borderRadius: '50%',
+                    background: '#10b981',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M2.2 6.4L4.8 9L9.8 3.2" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
               ) : (
                 <span
                   style={{
@@ -164,46 +209,88 @@ export function GanttLeftTree({
                   }}
                 />
               )}
-              {!isGroup && row.badge && (
-                <span
-                  style={{
-                    fontSize: '9px',
-                    fontWeight: 700,
-                    letterSpacing: '0.03em',
-                    padding: '1px 5px',
-                    borderRadius: '4px',
-                    background: theme.badgeHighlightBg,
-                    color: theme.badgeHighlightFg,
-                    border: `1px solid ${theme.badgeHighlightBorder}`,
-                    flexShrink: 0,
-                  }}
-                >
-                  {row.badge}
-                </span>
-              )}
-              <span
-                style={{
-                  fontWeight: isGroup ? 700 : 500,
-                  color: isGroup ? theme.text : theme.textSecondary,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {row.title}
-              </span>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
+                  <span
+                    style={{
+                      fontWeight: isGroup ? 700 : 600,
+                      color: isGroup ? theme.text : isCompleted ? (theme.isDark ? '#6ee7b7' : '#047857') : theme.textSecondary,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    {row.title}
+                  </span>
+                  {!isGroup && row.badge && row.badge !== row.size && (
+                    <span
+                      style={{
+                        fontSize: '8.5px',
+                        fontWeight: 800,
+                        letterSpacing: '0.03em',
+                        padding: '1px 4px',
+                        borderRadius: '4px',
+                        background: theme.badgeHighlightBg,
+                        color: theme.badgeHighlightFg,
+                        border: `1px solid ${theme.badgeHighlightBorder}`,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {row.badge}
+                    </span>
+                  )}
+                </div>
+
+                {isRoomy && (isGroup ? Boolean(row.subtitle) : Boolean(row.assignee)) && (
+                  <span
+                    style={{
+                      fontSize: '10.5px',
+                      fontWeight: 500,
+                      color: theme.textMuted,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {isGroup ? row.subtitle : row.assignee}
+                  </span>
+                )}
+              </div>
             </div>
 
-            <span
+            <div
               style={{
-                fontSize: '11px',
-                color: theme.textMuted,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+                gap: '2px',
                 flexShrink: 0,
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {row.durationDays}{locale.dayUnit}
-            </span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: theme.textMuted, lineHeight: 1.2 }}>
+                {row.durationDays}{locale.dayUnit}
+              </span>
+              {isRoomy && (
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    lineHeight: 1.2,
+                    color: isCompleted
+                      ? '#10b981'
+                      : isHighlight
+                        ? theme.danger
+                        : theme.textSecondary,
+                  }}
+                >
+                  {isCompleted ? `✓ ${pctLabel}` : pctLabel}
+                </span>
+              )}
+            </div>
           </div>
         );
       })}

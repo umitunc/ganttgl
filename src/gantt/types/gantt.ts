@@ -18,6 +18,10 @@ export interface GanttTask {
   highlight?: boolean;
   /** Optional owner or assignee name. */
   assignee?: string;
+  /** Optional avatar image URL for the assignee. */
+  assigneeAvatarUrl?: string;
+  /** Optional task / T-shirt size pill (e.g. 'XS', 'S', 'M', 'L'). */
+  size?: string;
   /** Optional description or technical specification. */
   description?: string;
   /** Optional tags displayed in the info popover. */
@@ -54,6 +58,9 @@ export interface GanttRow {
   hexColor: string;
   highlight?: boolean;
   badge?: string;
+  assignee?: string;
+  assigneeAvatarUrl?: string;
+  size?: string;
   dependencies?: string[];
 }
 

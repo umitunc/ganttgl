@@ -243,6 +243,9 @@ export function buildGanttRows(
           hexColor: taskHex,
           highlight: isHighlight || undefined,
           badge: item.badge,
+          assignee: item.assignee,
+          assigneeAvatarUrl: item.assigneeAvatarUrl,
+          size: item.size,
           dependencies: item.dependencies,
         });
       });

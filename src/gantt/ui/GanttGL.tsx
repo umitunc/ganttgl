@@ -89,7 +89,7 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
   );
 
   const totalRowsHeight = Math.max(rowHeight, rows.length * rowHeight);
-  const treeWidth = containerSize.w < 640 ? 152 : 228;
+  const treeWidth = containerSize.w < 640 ? 176 : 284;
   const timelineViewportW = Math.max(1, containerSize.w - treeWidth);
   const timelineViewportH = height !== undefined ? Math.max(rowHeight, containerSize.h - RULER_HEIGHT) : totalRowsHeight;
 
