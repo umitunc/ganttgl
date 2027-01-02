@@ -4,14 +4,14 @@
   <img src="https://raw.githubusercontent.com/umitunc/ganttgl/main/public/logo.svg" alt="GanttGL Logo" width="104" height="104" />
 </a>
 
-# GanttGL v1.3.0
+# GanttGL v1.4.0
 
 ### **High-Performance WebGL & Canvas Gantt Chart for React**
 
 Single-draw-call batched GPU rendering, interactive drag & resize, tree drag-and-drop reordering, workday calendars with custom holidays, finish-to-start dependency connectors, dual-bridge dark/light themes, and EN/TR localization.  
 **Zero runtime dependencies. 100% Free under the MIT License.**
 
-[![Version](https://img.shields.io/badge/version-1.3.0-0284c7.svg?style=flat-square&logo=npm)](https://www.npmjs.com/package/ganttgl)
+[![Version](https://img.shields.io/badge/version-1.4.0-0284c7.svg?style=flat-square&logo=npm)](https://www.npmjs.com/package/ganttgl)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg?style=flat-square)](#)
 [![React](https://img.shields.io/badge/React-18_%7C_19-61dafb.svg?style=flat-square&logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
@@ -135,7 +135,7 @@ flowchart TD
 
 ## Comparison
 
-| Feature | GanttGL v1.3.0 | Commercial Suites | Standard DOM Libraries |
+| Feature | GanttGL v1.4.0 | Commercial Suites | Standard DOM Libraries |
 | :--- | :---: | :---: | :---: |
 | **License** | **Free (MIT)** | Commercial ($900+/yr) | MIT |
 | **Render Layer** | **Batched WebGL + 2D Fallback** | DOM / SVG | DOM / SVG |
