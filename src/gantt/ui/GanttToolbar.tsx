@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { GanttCalendarOptions, GanttRow } from '../types/gantt';
+import type { GanttCalendarOptions } from '../types/gantt';
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
-import { addScheduleDays, formatFullDate, formatShortDate } from '../core/CalendarEngine';
+import { formatFullDate, formatShortDate } from '../core/CalendarEngine';
 import { clampDayWidth, DEFAULT_DAY_WIDTH, MAX_DAY_WIDTH, MIN_DAY_WIDTH, ZOOM_STEP } from '../hooks/useGanttKeyboardZoom';
 import { GanttConfirmModal } from './GanttConfirmModal';
 import { ParallelLayoutIcon, RedoIcon, SequentialLayoutIcon, UndoIcon, ZoomInIcon, ZoomOutIcon } from './GanttIcons';
@@ -14,7 +14,6 @@ interface GanttToolbarProps {
   baseStartDate: Date;
   estimatedEndDate: Date;
   calendarOptions: GanttCalendarOptions;
-  hoveredRow: GanttRow | null;
   editable: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -29,9 +28,9 @@ interface GanttToolbarProps {
   onLayoutSequential: () => void;
 }
 
-/** Single-row toolbar with automatic left/right scroll navigation arrows on narrow screens. */
+/** Single-row toolbar with hidden scrollbar and delicate circular edge nav arrows on narrow screens. */
 export function GanttToolbar({
-  scheduleSpanDays, baseStartDate, estimatedEndDate, calendarOptions, hoveredRow,
+  scheduleSpanDays, baseStartDate, estimatedEndDate, calendarOptions,
   editable, canUndo, canRedo, dayWidth, theme, locale, renderToolbarExtra,
   onChangeDayWidth, onUndo, onRedo, onLayoutParallel, onLayoutSequential,
 }: GanttToolbarProps) {
@@ -50,12 +49,20 @@ export function GanttToolbar({
 
   useEffect(() => {
     updateNavState();
+    const rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(updateNavState) : null;
     const el = scrollRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
+    if (!el || typeof ResizeObserver === 'undefined') {
+      return () => {
+        if (rafId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      };
+    }
     const ro = new ResizeObserver(updateNavState);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [updateNavState, hoveredRow, editable, scheduleSpanDays, dayWidth]);
+    return () => {
+      if (rafId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [updateNavState, editable, scheduleSpanDays, dayWidth, locale.code]);
 
   const scrollToolbar = (dir: -1 | 1) => {
     scrollRef.current?.scrollBy?.({ left: dir * 200, behavior: 'smooth' });
@@ -71,11 +78,18 @@ export function GanttToolbar({
   });
 
   const navBtnStyle: React.CSSProperties = {
-    height: '30px', width: '26px', flexShrink: 0, padding: 0,
+    height: '22px', width: '22px', flexShrink: 0, padding: 0,
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    borderRadius: '7px', border: `1px solid ${theme.borderStrong}`,
-    background: theme.bgElevated, color: theme.text, cursor: 'pointer',
-    boxShadow: theme.shadow,
+    borderRadius: '9999px', border: `1px solid ${theme.border}`,
+    background: theme.isDark ? 'rgba(17, 23, 36, 0.90)' : 'rgba(255, 255, 255, 0.94)',
+    backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+    color: theme.textSecondary, cursor: 'pointer', pointerEvents: 'auto', opacity: 0.92,
+    boxShadow: theme.isDark ? '0 2px 8px rgba(0, 0, 0, 0.38)' : '0 2px 6px rgba(15, 23, 42, 0.12)',
+  };
+
+  const edgeOverlayBase: React.CSSProperties = {
+    position: 'absolute', top: 0, bottom: 0, width: '36px',
+    display: 'flex', alignItems: 'center', pointerEvents: 'none', zIndex: 3,
   };
 
   return (
@@ -84,20 +98,30 @@ export function GanttToolbar({
         style={{
           display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: '6px',
           padding: '6px 8px', borderRadius: '10px', border: `1px solid ${theme.border}`,
-          background: theme.bgToolbar, position: 'relative', minWidth: 0,
+          background: theme.bgToolbar, position: 'relative', minWidth: 0, overflow: 'hidden',
+          ['--gantt-accent' as string]: theme.accent,
         }}
       >
         {navState.canLeft && (
-          <button
-            type="button"
-            aria-label="Scroll toolbar left"
-            onClick={() => scrollToolbar(-1)}
-            style={navBtnStyle}
+          <div
+            style={{
+              ...edgeOverlayBase, left: 0, justifyContent: 'flex-start', paddingLeft: '6px',
+              background: `linear-gradient(to right, ${theme.bgToolbar} 58%, transparent)`,
+            }}
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+            <button
+              type="button"
+              className="ganttgl-toolbar-nav-btn"
+              data-testid="gantt-toolbar-nav-left"
+              aria-label="Scroll toolbar left"
+              onClick={() => scrollToolbar(-1)}
+              style={navBtnStyle}
+            >
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         )}
 
         <div
@@ -108,7 +132,7 @@ export function GanttToolbar({
           style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             gap: '10px', flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden',
-            flex: 1, minWidth: 0,
+            flex: 1, minWidth: 0, scrollbarWidth: 'none',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', flexShrink: 0 }}>
@@ -131,13 +155,6 @@ export function GanttToolbar({
             >
               {formatShortDate(baseStartDate, locale.code)} → {formatFullDate(estimatedEndDate, locale.code)}
             </span>
-            {hoveredRow && (
-              <span style={{ fontSize: '12px', color: theme.textSecondary, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                {hoveredRow.title}: {formatShortDate(addScheduleDays(baseStartDate, hoveredRow.startDay, calendarOptions), locale.code)} →{' '}
-                {formatShortDate(addScheduleDays(baseStartDate, hoveredRow.startDay + hoveredRow.durationDays, calendarOptions), locale.code)}{' '}
-                ({hoveredRow.durationDays}{locale.dayUnit})
-              </span>
-            )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap', flexShrink: 0 }}>
@@ -223,16 +240,25 @@ export function GanttToolbar({
         </div>
 
         {navState.canRight && (
-          <button
-            type="button"
-            aria-label="Scroll toolbar right"
-            onClick={() => scrollToolbar(1)}
-            style={navBtnStyle}
+          <div
+            style={{
+              ...edgeOverlayBase, right: 0, justifyContent: 'flex-end', paddingRight: '6px',
+              background: `linear-gradient(to left, ${theme.bgToolbar} 58%, transparent)`,
+            }}
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+            <button
+              type="button"
+              className="ganttgl-toolbar-nav-btn"
+              data-testid="gantt-toolbar-nav-right"
+              aria-label="Scroll toolbar right"
+              onClick={() => scrollToolbar(1)}
+              style={navBtnStyle}
+            >
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         )}
       </div>
 

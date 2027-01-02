@@ -11,6 +11,7 @@ import { useGanttTreeResize } from '../hooks/useGanttTreeResize';
 import { resolveGanttLocale } from '../i18n/LocaleEngine';
 import { ensureGanttScrollbarStyles, getGanttScrollbarStyle } from '../theme/scrollbarStyle';
 import { resolveGanttTheme } from '../theme/ThemeEngine';
+import { GanttHoverPill } from './GanttHoverPill';
 import { GanttLeftTree } from './GanttLeftTree';
 import { GanttPopoversHost } from './GanttPopoversHost';
 import { GanttTimelineViewport } from './GanttTimelineViewport';
@@ -235,11 +236,11 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
   const resolvedHeight = height !== undefined ? (typeof height === 'number' ? `${height}px` : height) : undefined;
 
   return (
-    <div ref={rootRef} className={className} style={{ display: 'grid', gap: '10px', fontFamily: theme.fontFamily, color: theme.text }}>
+    <div ref={rootRef} className={className} style={{ display: 'grid', gap: '10px', minWidth: 0, fontFamily: theme.fontFamily, color: theme.text }}>
       {showToolbar && (
         <GanttToolbar
           scheduleSpanDays={scheduleSpanDays} baseStartDate={baseStartDate} estimatedEndDate={estimatedEndDate}
-          calendarOptions={calendarOptions} hoveredRow={hoveredRow} editable={editable}
+          calendarOptions={calendarOptions} editable={editable}
           canUndo={history.past.length > 0} canRedo={history.future.length > 0} dayWidth={dayWidth}
           theme={theme} locale={locale} renderToolbarExtra={renderToolbarExtra}
           onChangeDayWidth={updateDayWidth} onUndo={handleUndo} onRedo={handleRedo}
@@ -247,18 +248,19 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
         />
       )}
 
-      <div
-        ref={scrollWrapRef}
-        className="ganttgl-scroller"
-        data-testid="gantt-scroll-container"
-        onScroll={(e) => setScrollPos({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })}
-        style={{
-          border: `1px solid ${theme.border}`, borderRadius: '10px',
-          overflowX: 'auto', overflowY: resolvedHeight ? 'auto' : 'hidden',
-          height: resolvedHeight, maxHeight: resolvedHeight,
-          background: theme.bg, position: 'relative', ...getGanttScrollbarStyle(theme),
-        }}
-      >
+      <div style={{ position: 'relative', minWidth: 0 }}>
+        <div
+          ref={scrollWrapRef}
+          className="ganttgl-scroller"
+          data-testid="gantt-scroll-container"
+          onScroll={(e) => setScrollPos({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })}
+          style={{
+            border: `1px solid ${theme.border}`, borderRadius: '10px',
+            overflowX: 'auto', overflowY: resolvedHeight ? 'auto' : 'hidden',
+            height: resolvedHeight, maxHeight: resolvedHeight,
+            background: theme.bg, position: 'relative', ...getGanttScrollbarStyle(theme),
+          }}
+        >
         <div style={{ display: 'flex', alignItems: 'flex-start', width: `${treeWidth + totalDays * dayWidth}px`, minWidth: '100%' }}>
           <GanttLeftTree
             rows={rows} groups={groups} taskCount={taskCount} width={treeWidth} rowHeight={rowHeight} collapsed={collapsed} hoveredRow={hoveredRow}
@@ -301,6 +303,14 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
             onPointerLeave={canvasCtrl.handlePointerLeave}
           />
         </div>
+        </div>
+        <GanttHoverPill
+          hoveredRow={hoveredRow}
+          baseStartDate={baseStartDate}
+          calendarOptions={calendarOptions}
+          theme={theme}
+          locale={locale}
+        />
       </div>
 
       {showHintBar && (

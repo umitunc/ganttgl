@@ -28,18 +28,66 @@ const SCROLLBAR_CSS = `
   background: var(--gantt-sb-track, transparent);
 }
 .ganttgl-toolbar-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  scrollbar-color: transparent transparent !important;
 }
-.ganttgl-toolbar-scroll::-webkit-scrollbar {
-  display: none;
+.ganttgl-toolbar-scroll::-webkit-scrollbar,
+.ganttgl-toolbar-scroll::-webkit-scrollbar-track,
+.ganttgl-toolbar-scroll::-webkit-scrollbar-thumb,
+.ganttgl-toolbar-scroll::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+.ganttgl-toolbar-nav-btn {
+  transition: opacity 140ms ease, transform 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.ganttgl-toolbar-nav-btn:hover {
+  transform: scale(1.06);
+  opacity: 1;
+}
+.ganttgl-toolbar-nav-btn:active {
+  transform: scale(0.95);
+}
+.ganttgl-toolbar-nav-btn:focus-visible {
+  outline: 2px solid var(--gantt-accent, #38bdf8);
+  outline-offset: 2px;
+}
+@keyframes ganttgl-hover-pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.ganttgl-hover-pill {
+  animation: ganttgl-hover-pill-in 140ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ganttgl-toolbar-nav-btn {
+    transition: none;
+  }
+  .ganttgl-hover-pill {
+    animation: none;
+  }
 }
 `;
 
 /** Idempotently injects scoped, theme-variable-driven scrollbar styles into document.head. */
 export function ensureGanttScrollbarStyles(): void {
   if (typeof document === 'undefined') return;
-  if (document.getElementById(STYLE_ELEMENT_ID)) return;
+  const existing = document.getElementById(STYLE_ELEMENT_ID);
+  if (existing) {
+    if (existing.textContent !== SCROLLBAR_CSS) {
+      existing.textContent = SCROLLBAR_CSS;
+    }
+    return;
+  }
   const styleEl = document.createElement('style');
   styleEl.id = STYLE_ELEMENT_ID;
   styleEl.textContent = SCROLLBAR_CSS;

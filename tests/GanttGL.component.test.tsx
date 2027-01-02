@@ -105,11 +105,49 @@ describe('<GanttGL />', () => {
     expect(scroller.style.colorScheme).toBe('light');
   });
 
-  it('keeps toolbar strictly single-row and horizontally scrollable', () => {
+  it('keeps toolbar strictly single-row and hides its scrollbar forcefully', () => {
     render(<GanttGL defaultGroups={initialGroups} locale="en" />);
     const toolbarScroll = screen.getByTestId('gantt-toolbar-scroll');
     expect(toolbarScroll).toHaveClass('ganttgl-toolbar-scroll');
     expect(toolbarScroll).toHaveStyle({ flexWrap: 'nowrap', overflowX: 'auto' });
+    expect(toolbarScroll.style.scrollbarWidth).toBe('none');
+
+    const styleEl = document.getElementById('ganttgl-scrollbar-styles');
+    expect(styleEl?.textContent).toContain('scrollbar-width: none !important');
+    expect(styleEl?.textContent).toContain('display: none !important');
+  });
+
+  it('shows hovered row details in floating footer pill instead of toolbar', () => {
+    render(<GanttGL defaultGroups={initialGroups} locale="en" />);
+    const toolbarScroll = screen.getByTestId('gantt-toolbar-scroll');
+    const taskTitle = screen.getByText('Concept Design');
+
+    expect(screen.queryByTestId('gantt-hover-pill')).not.toBeInTheDocument();
+
+    fireEvent.mouseEnter(taskTitle);
+    const pill = screen.getByTestId('gantt-hover-pill');
+    expect(pill).toHaveTextContent('Concept Design');
+    expect(pill).toHaveTextContent('3d');
+    expect(toolbarScroll).not.toHaveTextContent('Concept Design');
+
+    fireEvent.mouseLeave(taskTitle);
+    expect(screen.queryByTestId('gantt-hover-pill')).not.toBeInTheDocument();
+  });
+
+  it('renders delicate circular nav arrow when toolbar overflows and scrolls on click', () => {
+    render(<GanttGL defaultGroups={initialGroups} locale="en" />);
+    const toolbarScroll = screen.getByTestId('gantt-toolbar-scroll');
+    const scrollBySpy = vi.fn();
+    Object.defineProperty(toolbarScroll, 'scrollBy', { value: scrollBySpy, configurable: true });
+    Object.defineProperty(toolbarScroll, 'scrollWidth', { value: 900, configurable: true });
+    Object.defineProperty(toolbarScroll, 'clientWidth', { value: 400, configurable: true });
+    Object.defineProperty(toolbarScroll, 'scrollLeft', { value: 0, configurable: true });
+
+    fireEvent.scroll(toolbarScroll);
+    const rightBtn = screen.getByTestId('gantt-toolbar-nav-right');
+    expect(rightBtn).toHaveStyle({ width: '22px', height: '22px', borderRadius: '9999px' });
+    fireEvent.click(rightBtn);
+    expect(scrollBySpy).toHaveBeenCalledWith({ left: 200, behavior: 'smooth' });
   });
 
   it('renders resizable tree divider supporting keyboard resize and toggle', () => {
