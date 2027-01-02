@@ -171,8 +171,18 @@ export interface GanttProps {
   defaultDayWidth?: number;
   /** Row height in pixels. Defaults to 38. */
   rowHeight?: number;
-  /** Override left tree column width in pixels (responsive default when omitted). */
+  /** Override left tree column width in pixels (controlled). */
   treeWidth?: number;
+  /** Initial uncontrolled left tree column width in pixels. */
+  defaultTreeWidth?: number;
+  /** Allow dragging the right edge of the left tree column to resize it. Defaults to true. */
+  resizableTree?: boolean;
+  /** Minimum left tree width in pixels when resizable. Defaults to 140. */
+  minTreeWidth?: number;
+  /** Maximum left tree width in pixels when resizable. Defaults to 520. */
+  maxTreeWidth?: number;
+  /** Fired when the user resizes the left tree column. */
+  onTreeWidthChange?: (width: number) => void;
   /** Customize grid lines, dividers, week interval, line widths, and bar geometry. */
   gridOptions?: GanttGridOptions;
   /** Optional per-row visual style hook for tree rows and WebGL timeline lanes/bars. */

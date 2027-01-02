@@ -111,4 +111,28 @@ describe('<GanttGL />', () => {
     expect(toolbarScroll).toHaveClass('ganttgl-toolbar-scroll');
     expect(toolbarScroll).toHaveStyle({ flexWrap: 'nowrap', overflowX: 'auto' });
   });
+
+  it('renders resizable tree divider supporting keyboard resize and toggle', () => {
+    const onTreeWidthChange = vi.fn();
+    const { rerender } = render(
+      <GanttGL
+        defaultGroups={initialGroups}
+        defaultTreeWidth={280}
+        onTreeWidthChange={onTreeWidthChange}
+        locale="en"
+      />,
+    );
+    const handle = screen.getByTestId('gantt-tree-resize-handle');
+    expect(handle).toBeInTheDocument();
+    expect(handle).toHaveAttribute('aria-valuenow', '280');
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(onTreeWidthChange).toHaveBeenCalledWith(296);
+
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+    expect(onTreeWidthChange).toHaveBeenLastCalledWith(280);
+
+    rerender(<GanttGL defaultGroups={initialGroups} resizableTree={false} locale="en" />);
+    expect(screen.queryByTestId('gantt-tree-resize-handle')).not.toBeInTheDocument();
+  });
 });

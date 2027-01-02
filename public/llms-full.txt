@@ -60,7 +60,10 @@ export interface GanttGroup {
 | `dayWidth` | `number` | `undefined` | Controlled pixels per day (8–64) |
 | `defaultDayWidth` | `number` | `28` | Initial pixels per day |
 | `rowHeight` | `number` | `38` | Row height in pixels |
-| `treeWidth` | `number` | auto | Override left tree column width in px |
+| `treeWidth` / `defaultTreeWidth` | `number` | auto | Controlled/uncontrolled left tree column width in px |
+| `resizableTree` | `boolean` | `true` | Drag left tree divider to resize (keyboard arrows + double-click reset) |
+| `minTreeWidth` / `maxTreeWidth` | `number` | `140` / `520` | Resize bounds for left tree column |
+| `onTreeWidthChange` | `(width: number) => void` | `undefined` | Fired when tree column is resized |
 | `gridOptions` | `GanttGridOptions` | `undefined` | Configure grid lines, dividers, week interval, line widths, bar sizing, and `hideWebGLBars` |
 | `getRowStyle` | `(row, ctx) => GanttRowVisualStyle \| undefined` | `undefined` | Per-row CSS & WebGL lane/bar style override hook |
 | `height` | `number \| string` | `undefined` | Max viewport height (enables vertical scroll + 2D culling) |

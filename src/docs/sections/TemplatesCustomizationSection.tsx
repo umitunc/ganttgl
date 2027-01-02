@@ -131,6 +131,7 @@ export const templatesCustomizationSection: DocSectionDef = {
           ['renderTimelineRow', '(props: GanttTimelineRowSlotProps) => ReactNode', isTR ? 'Tüm tarih şeridi üzerine kilometre taşı, SLA veya baseline ekler.' : 'Draws milestones, SLA bands, or baselines across each timeline lane.'],
           ['renderRulerTick', '(props: GanttRulerTickSlotProps) => ReactNode', isTR ? 'Üst tarih cetveli etiketlerini özelleştirir.' : 'Customizes top date ruler tick labels.'],
           ['treeWidth', 'number', isTR ? 'Sol ağaç genişliğini px olarak belirler.' : 'Overrides left tree column width in pixels.'],
+          ['resizableTree', 'boolean', isTR ? 'Sol ağaç sağ kenarını sürükleyerek yeniden boyutlandırmayı açar/kapatır (varsayılan: true).' : 'Enables dragging the left tree divider to resize (default: true).'],
         ]}
       />
 

@@ -16,7 +16,11 @@
 | `locale` | `'en' \| 'tr' \| Partial<GanttLocale>` | `'en'` | Language preset or overrides |
 | `dayWidth` / `defaultDayWidth` | `number` | `28` | Horizontal pixels per day (8–64) |
 | `rowHeight` | `number` | `38` | Row height in pixels |
-| `treeWidth` | `number` | auto | Override left tree column width in pixels |
+| `treeWidth` | `number` | auto | Controlled left tree column width in pixels |
+| `defaultTreeWidth` | `number` | auto | Initial uncontrolled left tree column width in pixels |
+| `resizableTree` | `boolean` | `true` | Allow dragging the left tree divider to resize (supports keyboard arrows & double-click reset) |
+| `minTreeWidth` / `maxTreeWidth` | `number` | `140` / `520` | Bounds for resizable left tree column in pixels |
+| `onTreeWidthChange` | `(width: number) => void` | `undefined` | Fired when the user resizes the left tree column |
 | `gridOptions` | `GanttGridOptions` | `undefined` | Customize grid lines, week interval, line widths, and bar sizing |
 | `getRowStyle` | `(row, ctx) => GanttRowVisualStyle \| undefined` | `undefined` | Per-row CSS & WebGL lane/bar style hook |
 | `height` | `number \| string` | `undefined` | Optional max viewport height (vertical scroll) |

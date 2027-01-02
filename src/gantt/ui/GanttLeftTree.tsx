@@ -33,6 +33,13 @@ interface GanttLeftTreeProps {
   renderTaskRow?: (props: GanttTaskRowSlotProps) => ReactNode;
   unstyledTreeRows?: boolean;
   unstyledTreeHeader?: boolean;
+  resizable?: boolean;
+  minWidth?: number;
+  maxWidth?: number;
+  isResizing?: boolean;
+  onStartResize?: (e: React.PointerEvent<HTMLElement>) => void;
+  onResetResize?: () => void;
+  onResizeKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
   onToggleGroup: (groupId: string) => void;
   onHoverRow: (row: GanttRow | null) => void;
   onInspectTask: (groupId: string, taskIdx: number, fallbackStartDay: number, anchorRect: DOMRect) => void;
@@ -45,10 +52,13 @@ export function GanttLeftTree({
   rows, groups, taskCount, width, rowHeight, collapsed, hoveredRow, editable, headerTitle,
   baseStartDate, calendarOptions, rowStyles, theme, locale,
   renderTreeHeader, renderGroupRow, renderTaskRow, unstyledTreeRows = false, unstyledTreeHeader = false,
+  resizable = false, minWidth = 140, maxWidth = 520, isResizing = false,
+  onStartResize, onResetResize, onResizeKeyDown,
   onToggleGroup, onHoverRow, onInspectTask, onEditTask, onReorderGroups,
 }: GanttLeftTreeProps) {
   const [dragSource, setDragSource] = useState<GanttTreeDragSource | null>(null);
   const [dropTargetRowId, setDropTargetRowId] = useState<string | null>(null);
+  const [resizeHovered, setResizeHovered] = useState(false);
   const isRoomy = rowHeight >= 48;
   const avatarDiameter = isRoomy ? 32 : 24;
   const groupMap = new Map(groups.map((g) => [g.id, g]));
@@ -202,6 +212,53 @@ export function GanttLeftTree({
           </div>
         );
       })}
+
+      {resizable && (
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-label="Resize task column"
+          aria-valuemin={minWidth}
+          aria-valuemax={maxWidth}
+          aria-valuenow={width}
+          data-testid="gantt-tree-resize-handle"
+          title="Drag to resize column (double-click to reset)"
+          onPointerDown={onStartResize}
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            onResetResize?.();
+          }}
+          onKeyDown={onResizeKeyDown}
+          onMouseEnter={() => setResizeHovered(true)}
+          onMouseLeave={() => setResizeHovered(false)}
+          onFocus={() => setResizeHovered(true)}
+          onBlur={() => setResizeHovered(false)}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: '-4px',
+            bottom: 0,
+            width: '8px',
+            zIndex: 35,
+            cursor: 'col-resize',
+            touchAction: 'none',
+            outline: 'none',
+            display: 'flex',
+            justifyContent: 'center',
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: '2px',
+              height: '100%',
+              background: isResizing || resizeHovered ? theme.accent : 'transparent',
+              transition: 'background-color 140ms ease',
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { createHistoryState, pushHistorySnapshot, redoHistorySnapshot, undoHisto
 import { buildGanttRows, layoutGroupsParallel, layoutGroupsSequential, replaceGanttTask } from '../core/ScheduleEngine';
 import { useGanttCanvasController } from '../hooks/useGanttCanvasController';
 import { clampDayWidth, DEFAULT_DAY_WIDTH, useGanttKeyboardZoom, ZOOM_STEP } from '../hooks/useGanttKeyboardZoom';
+import { useGanttTreeResize } from '../hooks/useGanttTreeResize';
 import { resolveGanttLocale } from '../i18n/LocaleEngine';
 import { ensureGanttScrollbarStyles, getGanttScrollbarStyle } from '../theme/scrollbarStyle';
 import { resolveGanttTheme } from '../theme/ThemeEngine';
@@ -27,7 +28,9 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
     startDate, leadDays = 0, workdaysOnly = true, holidays,
     editable = true, theme: themeInput = 'apple-dark', locale: localeInput = 'en',
     dayWidth: controlledDayWidth, defaultDayWidth = DEFAULT_DAY_WIDTH,
-    rowHeight = 38, treeWidth: treeWidthOverride, gridOptions, getRowStyle, height,
+    rowHeight = 38, treeWidth: controlledTreeWidth, defaultTreeWidth,
+    resizableTree = true, minTreeWidth = 140, maxTreeWidth = 520, onTreeWidthChange,
+    gridOptions, getRowStyle, height,
     showToolbar = true, showHintBar = true,
     showProgress = true, showDependencies = true, showTodayMarker = true,
     groupColumnTitle, className,
@@ -92,7 +95,21 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
   );
 
   const totalRowsHeight = Math.max(rowHeight, rows.length * rowHeight);
-  const treeWidth = treeWidthOverride ?? (containerSize.w < 640 ? 176 : 284);
+  const {
+    resolvedTreeWidth: treeWidth,
+    effectiveMaxWidth: effectiveMaxTreeWidth,
+    isResizing: isResizingTree,
+    startResize: startTreeResize,
+    resetWidth: resetTreeWidth,
+    handleKeyDown: handleTreeResizeKeyDown,
+  } = useGanttTreeResize({
+    containerWidth: containerSize.w,
+    controlledWidth: controlledTreeWidth,
+    defaultWidth: defaultTreeWidth,
+    minWidth: minTreeWidth,
+    maxWidth: maxTreeWidth,
+    onWidthChange: onTreeWidthChange,
+  });
   const timelineViewportW = Math.max(1, containerSize.w - treeWidth);
   const timelineViewportH = height !== undefined ? Math.max(rowHeight, containerSize.h - RULER_HEIGHT) : totalRowsHeight;
 
@@ -249,6 +266,9 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
             baseStartDate={baseStartDate} calendarOptions={calendarOptions} rowStyles={rowStyles} theme={theme} locale={locale}
             renderTreeHeader={renderTreeHeader} renderGroupRow={renderGroupRow} renderTaskRow={renderTaskRow}
             unstyledTreeRows={unstyledTreeRows} unstyledTreeHeader={unstyledTreeHeader}
+            resizable={resizableTree} minWidth={minTreeWidth} maxWidth={effectiveMaxTreeWidth}
+            isResizing={isResizingTree} onStartResize={startTreeResize}
+            onResetResize={resetTreeWidth} onResizeKeyDown={handleTreeResizeKeyDown}
             onToggleGroup={toggleGroup} onHoverRow={setHoveredRow}
             onInspectTask={(groupId, taskIdx, fallbackStartDay, rect) => {
               const grp = groups.find((g) => g.id === groupId);
