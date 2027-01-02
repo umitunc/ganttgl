@@ -1,5 +1,5 @@
 import { type RefObject } from 'react';
-import type { GanttCalendarOptions } from '../types/gantt';
+import type { GanttCalendarOptions, GanttRow } from '../types/gantt';
 import type { GanttLocale, GanttThemeTokens } from '../types/theme';
 import { addScheduleDays, formatShortDate } from '../core/CalendarEngine';
 import { getGanttDayFromOffsetX } from '../core/HitTestEngine';
@@ -9,6 +9,10 @@ import { GanttDayGuide } from './GanttDayGuide';
 interface GanttTimelineViewportProps {
   scrollWrapRef: RefObject<HTMLDivElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
+  rows?: GanttRow[];
+  scrollX?: number;
+  scrollY?: number;
+  showProgress?: boolean;
   treeWidth: number;
   viewportWidth: number;
   viewportHeight: number;
@@ -40,7 +44,8 @@ interface GanttTimelineViewportProps {
  */
 export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
   const {
-    scrollWrapRef, canvasRef, treeWidth, viewportWidth, viewportHeight,
+    scrollWrapRef, canvasRef, rows = [], scrollX = 0, scrollY = 0, showProgress = true,
+    treeWidth, viewportWidth, viewportHeight,
     totalDays, dayWidth, rowHeight, rowCount,
     baseStartDate, calendarOptions, hoveredDay, pinnedDay, todayDayIndex,
     isDragging, cursorStyle, theme, locale,
@@ -190,6 +195,57 @@ export function GanttTimelineViewport(props: GanttTimelineViewportProps) {
               touchAction: 'none',
             }}
           />
+          {showProgress && rows.length > 0 && (() => {
+            const startRow = Math.max(0, Math.floor(scrollY / rowHeight));
+            const endRow = Math.min(rows.length - 1, Math.ceil((scrollY + canvasCssHeight) / rowHeight));
+            const labels: React.ReactNode[] = [];
+            for (let idx = startRow; idx <= endRow; idx += 1) {
+              const row = rows[idx];
+              const barX = row.startDay * dayWidth - scrollX;
+              const barW = Math.max(10, row.durationDays * dayWidth);
+              if (barX + barW < -60 || barX > canvasCssWidth + 20) continue;
+              const pct = Math.max(0, Math.min(100, Math.round(row.progress)));
+              const text = locale.code === 'tr' ? `%${pct}` : `${pct}%`;
+              const yCenter = idx * rowHeight + rowHeight / 2 - scrollY;
+              const inside = row.kind === 'task' && barW >= 42;
+              labels.push(
+                <span
+                  key={row.rowId}
+                  style={{
+                    position: 'absolute',
+                    left: inside ? `${barX + 6}px` : `${barX + barW + 6}px`,
+                    top: `${yCenter}px`,
+                    transform: 'translateY(-50%)',
+                    fontSize: row.kind === 'group' ? '10px' : '10.5px',
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    letterSpacing: '0.01em',
+                    color: inside ? '#ffffff' : theme.textSecondary,
+                    textShadow: inside ? '0 1px 2px rgba(15, 23, 42, 0.38)' : 'none',
+                    whiteSpace: 'nowrap',
+                    pointerEvents: 'none',
+                    fontVariantNumeric: 'tabular-nums',
+                    userSelect: 'none',
+                  }}
+                >
+                  {text}
+                </span>,
+              );
+            }
+            return (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  overflow: 'hidden',
+                  pointerEvents: 'none',
+                }}
+              >
+                {labels}
+              </div>
+            );
+          })()}
         </div>
       </div>
 

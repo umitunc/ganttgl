@@ -35,7 +35,9 @@ export function GanttDayGuide({
         style={{
           position: 'absolute',
           inset: 0,
-          background: pinned ? theme.accentSoft : theme.isDark ? 'rgba(56, 189, 248, 0.06)' : 'rgba(37, 99, 235, 0.04)',
+          background: pinned
+            ? (theme.isDark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(37, 99, 235, 0.10)')
+            : (theme.isDark ? 'rgba(56, 189, 248, 0.06)' : 'rgba(37, 99, 235, 0.04)'),
         }}
       />
       <div

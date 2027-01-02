@@ -21,7 +21,7 @@ const APPLE_LIGHT: GanttThemeTokens = {
   textSecondary: '#334155',
   textMuted: '#64748b',
   accent: '#2563eb',
-  accentSoft: '#eff6ff',
+  accentSoft: 'rgba(37, 99, 235, 0.12)',
   accentText: '#1d4ed8',
   badgeHighlightBg: '#fef3c7',
   badgeHighlightFg: '#92400e',

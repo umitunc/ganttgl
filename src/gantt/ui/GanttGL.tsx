@@ -243,6 +243,7 @@ export const GanttGL = forwardRef<GanttApi, GanttProps>(function GanttGL(props, 
 
           <GanttTimelineViewport
             scrollWrapRef={scrollWrapRef} canvasRef={canvasCtrl.canvasRef}
+            rows={rows} scrollX={scrollPos.x} scrollY={height !== undefined ? scrollPos.y : 0} showProgress={showProgress}
             treeWidth={treeWidth} viewportWidth={timelineViewportW} viewportHeight={timelineViewportH}
             totalDays={totalDays} dayWidth={dayWidth} rowHeight={rowHeight} rowCount={rows.length}
             baseStartDate={baseStartDate} calendarOptions={calendarOptions}
